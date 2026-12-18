@@ -1,0 +1,4203 @@
+<!DOCTYPE html>
+<html lang="pt-AO" data-theme="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ElitesAPP</title>
+  <style>
+    :root[data-theme="emerald"] {
+      --accent: #25d366;
+      --accent-soft: rgba(37, 211, 102, 0.24);
+      --msg-out: rgba(16, 122, 74, 0.78);
+      --msg-in: rgba(24, 34, 41, 0.76);
+      --bg-grad: radial-gradient(circle at 50% 18%, rgba(37, 211, 102, 0.28), transparent 48%), linear-gradient(180deg, #071912 0%, #091318 46%, #050a0d 100%);
+    }
+
+    :root[data-theme="ocean"] {
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.24);
+      --msg-out: rgba(3, 105, 161, 0.78);
+      --msg-in: rgba(19, 31, 46, 0.76);
+      --bg-grad: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.28), transparent 48%), linear-gradient(180deg, #061826 0%, #091522 50%, #05090f 100%);
+    }
+
+    :root[data-theme="violet"] {
+      --accent: #c084fc;
+      --accent-soft: rgba(192, 132, 252, 0.24);
+      --msg-out: rgba(109, 40, 217, 0.78);
+      --msg-in: rgba(27, 21, 41, 0.76);
+      --bg-grad: radial-gradient(circle at 50% 18%, rgba(192, 132, 252, 0.26), transparent 48%), linear-gradient(180deg, #160926 0%, #110c1f 50%, #07050d 100%);
+    }
+
+    :root[data-theme="sunset"] {
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.24);
+      --msg-out: rgba(180, 83, 9, 0.78);
+      --msg-in: rgba(33, 24, 20, 0.76);
+      --bg-grad: radial-gradient(circle at 50% 18%, rgba(251, 146, 60, 0.26), transparent 48%), linear-gradient(180deg, #241007 0%, #160e0a 50%, #0a0605 100%);
+    }
+
+    :root[data-theme="silver"] {
+      --accent: #94a3b8;
+      --accent-soft: rgba(148, 163, 184, 0.24);
+      --msg-out: rgba(51, 65, 85, 0.82);
+      --msg-in: rgba(23, 28, 36, 0.78);
+      --bg-grad: radial-gradient(circle at 50% 18%, rgba(148, 163, 184, 0.22), transparent 48%), linear-gradient(180deg, #131820 0%, #0d1117 50%, #06080c 100%);
+    }
+
+    :root {
+      --glass: rgba(18, 25, 30, 0.56);
+      --glass-strong: rgba(16, 23, 28, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text: #f3f7f6;
+      --muted: rgba(243, 247, 246, 0.66);
+      --seen: #53bdeb;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: #060a0d;
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .app-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image: var(--bg-grad);
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+    }
+
+    .app-wallpaper::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 10, 14, 0.34);
+      backdrop-filter: blur(2px);
+    }
+
+    body.no-screenshot .view-once-shield {
+      -webkit-touch-callout: none;
+    }
+
+    .update-banner {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 230;
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .update-banner.show { display: flex; }
+
+    .btn-pill-accent {
+      background: var(--accent);
+      color: #06130b;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-pill-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      padding: 8px 11px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: rgba(6, 11, 15, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .lock-screen.open { display: flex; }
+
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 240;
+      background: rgba(6, 11, 15, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-screen.hidden { display: none; }
+
+    .glass-card {
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 20px 18px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .auth-switch button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .auth-switch button.active {
+      background: var(--accent);
+      color: #06130b;
+    }
+
+    .theme-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .theme-swatch {
+      padding: 6px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-swatch.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-control:focus { border-color: var(--accent); }
+
+    .handle-input-group {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .handle-input-group span {
+      padding: 0 8px 0 13px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .handle-input-group input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 11px 13px 11px 0;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .wjd-header {
+      position: relative;
+      z-index: 20;
+      padding: 12px 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(8, 14, 18, 0.72) 0%, rgba(8, 14, 18, 0.12) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .wjd-brand-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wjd-brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      line-height: 1.05;
+    }
+
+    .wjd-sub-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .adm-badge-btn {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .adm-badge-btn.active {
+      background: #f59e0b;
+      color: #111b21;
+      border-color: #f59e0b;
+    }
+
+    .wjd-body {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-bottom: 156px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .search-zone {
+      padding: 4px 14px 8px;
+    }
+
+    .glass-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 99px;
+      padding: 10px 15px;
+    }
+
+    .glass-search input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .glass-chip {
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .glass-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .utility-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 18px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .utility-row:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .chat-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 11px 16px;
+      cursor: pointer;
+      background: rgba(10, 16, 20, 0.24);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .chat-row:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .avatar-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .avatar-circle.story-ring {
+      border: 2.5px solid var(--accent);
+      padding: 2px;
+      background: transparent;
+    }
+
+    .avatar-circle.story-ring img { border-radius: 50%; }
+
+    .chat-mid { flex: 1; min-width: 0; }
+
+    .chat-top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .name-online-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .chat-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .online-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #25d366;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.28);
+    }
+
+    .chat-time {
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .chat-bottom-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .chat-snippet {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tiny-action {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+.fab-plus {
+      position: fixed;
+      bottom: 84px;
+      right: 16px;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: #06130b;
+      border: none;
+      font-size: 28px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fab-adm-notice {
+      position: fixed;
+      bottom: 146px;
+      right: 16px;
+      background: #f59e0b;
+      color: #111b21;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 35;
+      display: none;
+      cursor: pointer;
+    }
+
+    .fab-adm-notice.show { display: block; }
+
+    .wjd-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: rgba(10, 16, 20, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--glass-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+    }
+
+    .wjd-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wjd-tab-btn .icon-badge {
+      position: relative;
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .wjd-tab-btn.active { color: #ffffff; }
+    .wjd-tab-btn.active .icon-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .alert-pip {
+      position: absolute;
+      top: -1px;
+      right: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ef4444;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .alert-pip.show { display: flex; }
+
+    .me-mini-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--glass-border);
+    }
+
+    .chat-room {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      z-index: 110;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-grad);
+    }
+
+    .chat-room.open { display: flex; }
+
+    .room-top {
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .room-msgs {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 8px 11px 6px;
+      border-radius: 15px;
+      font-size: 14px;
+      line-height: 1.4;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      word-break: break-word;
+      cursor: pointer;
+    }
+
+    .bubble.mine {
+      align-self: flex-end;
+      background: var(--msg-out);
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble.theirs {
+      align-self: flex-start;
+      background: var(--msg-in);
+      border-bottom-left-radius: 4px;
+    }
+
+    .bubble-img {
+      width: 100%;
+      max-width: 240px;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .bubble-video {
+      width: 100%;
+      max-width: 250px;
+      max-height: 210px;
+      border-radius: 10px;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .bubble-audio {
+      width: 220px;
+      max-width: 100%;
+      height: 34px;
+      margin-bottom: 4px;
+    }
+
+    .view-once-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--glass-border);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bubble-meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ticks { font-weight: 900; font-size: 12px; letter-spacing: -2px; }
+    .ticks.seen { color: var(--seen); }
+
+    .compose-options {
+      background: var(--glass-strong);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--glass-border);
+      padding: 7px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .compose-options.show { display: flex; }
+
+    .room-bar {
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--glass-border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .room-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 22px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .room-send {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #06130b;
+      font-weight: 900;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .view-once-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 290;
+      background: #040709;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .view-once-modal.open { display: flex; }
+
+    .call-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: linear-gradient(180deg, #0b241b 0%, #060b0e 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 34px 20px 30px;
+      text-align: center;
+    }
+
+    .call-overlay.open { display: flex; }
+
+    .call-stage {
+      position: relative;
+      flex: 1;
+      margin: 14px 0;
+      border-radius: 20px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #remoteCallVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    #localCallVideo {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 96px;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      display: none;
+    }
+
+    .call-controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .c-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .c-hang {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: var(--danger);
+      color: #fff;
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    .c-ans {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      background: #25d366;
+      color: #06130b;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 180;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 400px;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-x {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .choice-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .choice-btn.warn { color: #f87171; }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--glass-strong);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 330;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      max-width: 92%;
+      text-align: center;
+    }
+
+    .toast-bar.show { opacity: 1; }
+
+    /* === ElitesAPP v4 Auth, Security & View-Once Upgrades === */
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-wrap .form-control {
+      padding-right: 44px;
+    }
+    .pw-eye-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 17px;
+      cursor: pointer;
+      padding: 4px 6px;
+      line-height: 1;
+    }
+    .pw-eye-btn:hover { color: var(--accent); }
+
+    .view-once-shield {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .view-once-shield.privacy-blur img,
+    .view-once-shield.privacy-blur video {
+      filter: blur(28px) brightness(0.35) !important;
+      transition: filter 0.1s;
+    }
+    .vo-watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: space-around;
+      justify-content: space-around;
+      opacity: 0.16;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      transform: rotate(-22deg) scale(1.25);
+      letter-spacing: 1px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* === ElitesAPP v3 Extraordinary Upgrades === */
+    .pinned-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: rgba(16, 23, 28, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pinned-banner.show { display: flex; }
+    .pinned-banner-text {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .reply-quote {
+      border-left: 3px solid var(--accent);
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .reply-quote strong {
+      display: block;
+      color: var(--accent);
+      font-size: 10.5px;
+      margin-bottom: 1px;
+    }
+
+    .reply-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--glass-strong);
+      border-top: 1px solid var(--glass-border);
+      font-size: 12px;
+    }
+    .reply-preview-bar.show { display: flex; }
+    .reply-preview-content {
+      border-left: 3px solid var(--accent);
+      padding-left: 8px;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .reaction-chip {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      padding: 1px 6px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .reaction-chip.mine {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quick-react-strip {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 6px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 10px;
+    }
+    .quick-react-btn {
+      flex: 1;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.07);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .quick-react-btn:hover { transform: scale(1.08); background: var(--accent-soft); }
+
+    
+
+    .qr-card {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 18px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px auto 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .offline-pill {
+      display: none;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .offline-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+
+    .wallet-hero {
+      background: linear-gradient(135deg, var(--msg-out) 0%, rgba(16, 23, 28, 0.92) 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .wallet-balance {
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      margin: 4px 0 2px;
+    }
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12.5px;
+    }
+
+    /* Upgraded Me (Eu) Tab Styles */
+    .me-hero-card {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(16, 23, 28, 0.85) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+    }
+
+    .me-cover-banner {
+      height: 88px;
+      background: radial-gradient(circle at 20% 20%, var(--accent-soft), transparent 65%),
+                  linear-gradient(120deg, var(--msg-out), rgba(16, 23, 28, 0.9));
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .me-cover-badge {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .me-hero-body {
+      padding: 0 18px 18px;
+      margin-top: -40px;
+      position: relative;
+    }
+
+    .me-avatar-wrapper {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .me-avatar-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), rgba(255, 255, 255, 0.25));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .me-avatar-ring .avatar-circle {
+      width: 100%;
+      height: 100%;
+      border: 2px solid #0b1116;
+      font-size: 24px;
+    }
+
+    .me-cam-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #06130b;
+      border: 2px solid #0b1116;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .me-identity-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .me-handle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .me-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .me-stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .me-stat-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .me-stat-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .me-section-card {
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .me-sec-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .me-sec-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .me-sec-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .me-sec-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .me-theme-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .me-theme-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 9px 4px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .me-theme-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .me-theme-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .me-setting-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .me-setting-tile:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .toggle-pill {
+      width: 44px;
+      height: 24px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      position: relative;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: 0.2s;
+    }
+
+    .toggle-pill.on {
+      background: var(--accent);
+    }
+
+    .toggle-pill.on::after {
+      left: 23px;
+      background: #06130b;
+    }
+
+    .me-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .me-upload-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed var(--accent);
+      color: var(--text);
+      padding: 11px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+  </style>
+</head>
+<body class="no-screenshot">
+
+  <div class="app-wallpaper" id="appWallpaper"></div>
+
+  <div class="update-banner" id="updateBanner">
+    <div style="min-width:0;">
+      <div style="font-size:13px;font-weight:800;color:var(--accent);" id="updateTitleText">Nova versão do ElitesAPP</div>
+      <div style="font-size:11.5px;color:var(--muted);" id="updateDescText">Atualização disponível na nuvem.</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-shrink:0;">
+      <button class="btn-pill-ghost" onclick="dismissUpdateBanner()">Mais tarde</button>
+      <button class="btn-pill-accent" id="updateNowBtn" onclick="applyCloudUpdate()">Atualizar</button>
+    </div>
+  </div>
+
+  <div class="lock-screen" id="appLockScreen">
+    <div style="font-size:32px;margin-bottom:8px;">🔐</div>
+    <h2 style="margin-bottom:4px;">ElitesAPP Bloqueado</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Digite o seu PIN para desbloquear</p>
+    <input type="password" id="unlockPinInput" class="form-control" style="max-width:240px;text-align:center;margin-bottom:12px;" placeholder="PIN..." onkeydown="if(event.key==='Enter') unlockAppWithPin()" />
+    <button class="btn-pill-accent" style="padding:10px 24px;" onclick="unlockAppWithPin()">Desbloquear</button>
+  </div>
+
+  <div class="auth-screen" id="authScreen">
+    <div class="glass-card">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:28px;font-weight:900;color:var(--accent);letter-spacing:-0.5px;">ElitesAPP</div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:2px;" id="authSubtitleText">Inicia sessão na tua conta</p>
+      </div>
+
+      <div class="auth-switch">
+        <button class="active" id="authLoginTab" onclick="setAuthMode('login')">Entrar</button>
+        <button id="authRegTab" onclick="setAuthMode('register')">Criar Conta</button>
+      </div>
+
+      <div id="authRegisterFields" style="display:none;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <label for="regAvatarFile" class="avatar-circle" id="regAvatarBox" style="width:56px;height:56px;cursor:pointer;">📷</label>
+          <div style="flex:1;">
+            <label for="regAvatarFile" style="font-size:12px;color:var(--accent);font-weight:700;cursor:pointer;">Foto de perfil (opcional)</label>
+            <input type="file" id="regAvatarFile" accept="image/*" style="display:none;" onchange="onRegAvatarChange(event)" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nome Completo *</label>
+          <input type="text" id="regNameField" class="form-control" placeholder="Ex: Jaime Dias" />
+        </div>
+
+        <div class="form-group">
+          <label>E-mail *</label>
+          <input type="email" id="regEmailField" class="form-control" placeholder="Ex: jaime@email.com" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Nome de Utilizador (@) *</label>
+        <div class="handle-input-group">
+          <span>@</span>
+          <input type="text" id="authUserField" placeholder="ex: jaime_jd" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9._]/g,'')" onkeydown="if(event.key==='Enter') submitAuth()" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Palavra-passe *</label>
+        <div class="pw-wrap">
+          <input type="password" id="authPassField" class="form-control" placeholder="Digite a palavra-passe" onkeydown="if(event.key==='Enter' && authMode==='login') submitAuth()" />
+          <button type="button" class="pw-eye-btn" onclick="togglePwVisibility('authPassField', this)" title="Mostrar / ocultar palavra-passe">👁️</button>
+        </div>
+      </div>
+
+      <div id="authRegConfirmAndSecret" style="display:none;">
+        <div class="form-group">
+          <label>Confirmar Palavra-passe *</label>
+          <div class="pw-wrap">
+            <input type="password" id="authPassConfirmField" class="form-control" placeholder="Repita a palavra-passe" />
+            <button type="button" class="pw-eye-btn" onclick="togglePwVisibility('authPassConfirmField', this)" title="Mostrar / ocultar palavra-passe">👁️</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pergunta Secreta Pessoal (para recuperar a conta) *</label>
+          <input type="text" id="regSecretQField" class="form-control" placeholder="Ex: Qual o nome do meu primeiro animal?" />
+        </div>
+
+        <div class="form-group">
+          <label>Palavra-chave / Resposta Secreta *</label>
+          <div class="pw-wrap">
+            <input type="password" id="regSecretAField" class="form-control" placeholder="Resposta que só tu sabes" />
+            <button type="button" class="pw-eye-btn" onclick="togglePwVisibility('regSecretAField', this)" title="Mostrar / ocultar resposta">👁️</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-pill-accent" style="width:100%;padding:12px;border-radius:14px;font-size:14px;margin-top:4px;" id="authSubmitBtn" onclick="submitAuth()">Entrar</button>
+
+      <div id="authFooterLinks" style="text-align:center;margin-top:12px;font-size:12.5px;">
+        <a href="javascript:void(0)" onclick="openForgotPasswordModal()" style="color:var(--accent);font-weight:700;text-decoration:none;">Esqueci a palavra-passe?</a>
+        <div style="margin-top:8px;color:var(--muted);">
+          Não tens conta? <a href="javascript:void(0)" onclick="setAuthMode('register')" style="color:var(--text);font-weight:800;text-decoration:underline;">Criar conta</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Prevent login screen flash when session already exists locally
+    try {
+      if (localStorage.getItem("wjd_session_v3")) {
+        document.getElementById("authScreen").classList.add("hidden");
+      }
+    } catch (e) {}
+  </script>
+
+  <header class="wjd-header">
+    <div class="wjd-brand-wrap">
+      <div class="wjd-brand-title">ElitesAPP</div>
+      <div class="wjd-sub-status"><span class="online-dot" style="width:7px;height:7px;"></span> Conectado</div>
+    </div>
+
+    <div class="header-actions">
+      <button class="offline-pill" id="offlineQueueBtn" onclick="retryOfflineQueue()" title="Tocar para reenviar pendentes">⏳ <span id="offlineQueueCount">0</span></button>
+      <button class="adm-badge-btn" id="admHeaderBtn" onclick="onAdmClick()">🔒 ADM</button>
+      <button class="glass-icon-btn" onclick="openDirectContactModal()" title="Adicionar @utilizador">➕</button>
+      <button class="glass-icon-btn" onclick="switchTab('me')" title="Definições">⋮</button>
+    </div>
+  </header>
+
+  <main class="wjd-body" id="mainBody">
+    <section id="viewChats">
+      <div class="search-zone">
+        <div class="glass-search">
+          <span>🔍</span>
+          <input type="text" id="searchChatsInput" placeholder="Pesquisar conversa ou @utilizador..." oninput="renderChats()" />
+        </div>
+        <div class="chips-row">
+          <button class="glass-chip active" id="chip-all" onclick="setChatFilter('all')">Todas</button>
+          <button class="glass-chip" id="chip-unread" onclick="setChatFilter('unread')">Não lidas</button>
+          <button class="glass-chip" id="chip-online" onclick="setChatFilter('online')">Online</button>
+        </div>
+      </div>
+
+      <div class="utility-row" onclick="toggleArchivedMode()">
+        <span>📦 <span id="archivedLabel">Arquivadas</span></span>
+        <span id="archivedCount">0</span>
+      </div>
+
+      <div class="utility-row" onclick="openLockedChatsFlow()">
+        <span>🔒 Conversas trancadas</span>
+        <span id="lockedCount">0</span>
+      </div>
+
+      <div id="chatsContainer"></div>
+    </section>
+
+    <section id="viewUpdates" style="display:none;">
+      <div class="chat-row" onclick="openStoryModal()">
+        <div class="avatar-circle story-ring" id="myStoryAvatar">+</div>
+        <div class="chat-mid">
+          <div class="chat-name">O meu status</div>
+          <div class="chat-snippet">Partilhar foto ou texto (apaga após 24h)</div>
+        </div>
+      </div>
+      <div id="storiesContainer"></div>
+    </section>
+
+    <section id="viewNotices" style="display:none;padding:12px 14px;">
+      <div id="noticesContainer"></div>
+    </section>
+
+    <section id="viewCalls" style="display:none;">
+      <div id="callsContainer"></div>
+    </section>
+
+    <section id="viewMe" style="display:none;padding:14px;">
+      <!-- Cartão Principal do Perfil -->
+      <div class="me-hero-card">
+        <div class="me-cover-banner">
+          <span class="me-cover-badge"><span class="online-dot" style="width:6px;height:6px;"></span> Perfil Verificado</span>
+        </div>
+
+        <div class="me-hero-body">
+          <div class="me-avatar-wrapper" onclick="document.getElementById('meAvatarInput').click()" title="Alterar foto de perfil">
+            <div class="me-avatar-ring">
+              <div class="avatar-circle" id="meProfileAvatar">EU</div>
+            </div>
+            <span class="me-cam-badge">📷</span>
+          </div>
+          <input type="file" id="meAvatarInput" accept="image/*" style="display:none;" onchange="updateMyAvatar(event)" />
+
+          <div class="me-identity-row">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:20px;font-weight:900;letter-spacing:-0.3px;line-height:1.15;" id="meDisplayName">Utilizador</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="meDisplayEmail">utilizador@elitesapp.ao</div>
+              <div class="me-handle-pill" onclick="copyMyHandle()" title="Toque para copiar o teu @">
+                <span id="meDisplayHandle">@utilizador</span>
+                <span style="font-size:11px;opacity:0.85;">📋 Copiar</span>
+              </div>
+            </div>
+            <button class="btn-pill-ghost" onclick="openEditNameModal()" style="margin-top:4px;">✏️ Nome</button>
+          </div>
+
+          <div class="me-stats-strip">
+            <div class="me-stat-box">
+              <div class="me-stat-val" id="meStatChats">0</div>
+              <div class="me-stat-lbl">Conversas</div>
+            </div>
+            <div class="me-stat-box">
+              <div class="me-stat-val" id="meStatStories">0</div>
+              <div class="me-stat-lbl">Status 24h</div>
+            </div>
+            <div class="me-stat-box">
+              <div class="me-stat-val" id="meStatCalls">0</div>
+              <div class="me-stat-lbl">Chamadas</div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:9px;">
+            <label style="display:flex;justify-content:space-between;">
+              <span>Sobre mim / Biografia</span>
+              <span style="color:var(--accent);font-size:11px;">Visível no perfil</span>
+            </label>
+            <textarea id="meBioInput" class="form-control" rows="2" maxlength="140" placeholder="Escreve uma frase ou estado sobre ti..." style="resize:none;"></textarea>
+          </div>
+          <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:14px;font-size:13px;" onclick="saveMyBio()">💾 Guardar Biografia</button>
+        </div>
+      </div>
+
+      <!-- Aparência e Personalização -->
+      <div class="me-section-card">
+        <div class="me-sec-header">
+          <div class="me-sec-icon">🎨</div>
+          <div>
+            <div class="me-sec-title">Aparência & Estilo Visual</div>
+            <div class="me-sec-sub">Escolhe a cor do aplicativo e o papel de parede</div>
+          </div>
+        </div>
+
+        <div class="me-theme-cards" id="meThemeGrid">
+          <button type="button" class="me-theme-pill" data-theme-opt="emerald" onclick="pickTheme('emerald',this)">
+            <span class="me-theme-dot" style="background:#25d366;"></span>
+            <span>Esmeralda</span>
+          </button>
+          <button type="button" class="me-theme-pill" data-theme-opt="ocean" onclick="pickTheme('ocean',this)">
+            <span class="me-theme-dot" style="background:#38bdf8;"></span>
+            <span>Oceano</span>
+          </button>
+          <button type="button" class="me-theme-pill" data-theme-opt="violet" onclick="pickTheme('violet',this)">
+            <span class="me-theme-dot" style="background:#c084fc;"></span>
+            <span>Violeta</span>
+          </button>
+          <button type="button" class="me-theme-pill" data-theme-opt="sunset" onclick="pickTheme('sunset',this)">
+            <span class="me-theme-dot" style="background:#fb923c;"></span>
+            <span>Âmbar</span>
+          </button>
+          <button type="button" class="me-theme-pill" data-theme-opt="silver" onclick="pickTheme('silver',this)">
+            <span class="me-theme-dot" style="background:#94a3b8;"></span>
+            <span>Grafite</span>
+          </button>
+        </div>
+
+        <div class="me-action-grid">
+          <label class="me-upload-label">
+            <span>🖼️ Mudar Fundo</span>
+            <input type="file" accept="image/*" style="display:none;" onchange="onWallpaperPick(event)" />
+          </label>
+          <button type="button" class="choice-btn" style="margin:0;text-align:center;font-size:12px;border-radius:14px;" onclick="resetWallpaper()">↩️ Fundo Padrão</button>
+        </div>
+      </div>
+
+      <!-- Privacidade, Segurança e Conta -->
+      <div class="me-section-card">
+        <div class="me-sec-header">
+          <div class="me-sec-icon">🛡️</div>
+          <div>
+            <div class="me-sec-title">Privacidade & Segurança</div>
+            <div class="me-sec-sub">Notificações, bloqueio por PIN e gestão da conta</div>
+          </div>
+        </div>
+
+        <div class="me-setting-tile" onclick="toggleNotificationsPref()">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:18px;">🔔</span>
+            <div>
+              <div style="font-size:13.5px;font-weight:700;" id="notifTitleLabel">Notificações e Sons</div>
+              <div style="font-size:11px;color:var(--muted);" id="notifSubLabel">Alertas sonoros de mensagens e chamadas</div>
+            </div>
+          </div>
+          <div class="toggle-pill on" id="notifToggleSwitch"></div>
+        </div>
+
+        <div class="me-setting-tile" onclick="openLockedChatsFromMe()">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:18px;">🔒</span>
+            <div>
+              <div style="font-size:13.5px;font-weight:700;">Conversas Trancadas</div>
+              <div style="font-size:11px;color:var(--muted);"><span id="meLockedCountLabel">0</span> conversas protegidas por código</div>
+            </div>
+          </div>
+          <span style="color:var(--accent);font-weight:800;font-size:13px;">Abrir ›</span>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:12px;margin-top:10px;margin-bottom:12px;">
+          <label style="display:block;font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;">🔐 PIN de Bloqueio ao Abrir o App</label>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="appPinConfigInput" class="form-control" placeholder="Definir PIN (vazio = sem PIN)" style="flex:1;" />
+            <button class="btn-pill-accent" style="border-radius:14px;padding:0 16px;" onclick="saveAppPin()">Salvar</button>
+          </div>
+        </div>
+
+        <button class="choice-btn warn" style="text-align:center;border-radius:14px;margin-bottom:0;" onclick="logoutAccount()">🚪 Terminar Sessão / Sair da Conta</button>
+      </div>
+
+      <!-- Cartão QR, Carteira Interna & Sistema -->
+      <div class="me-section-card">
+        <div class="me-sec-header">
+          <div class="me-sec-icon">⚡</div>
+          <div>
+            <div class="me-sec-title">Extras Elites</div>
+            <div class="me-sec-sub">Convite QR e cache local</div>
+          </div>
+        </div>
+
+        <div class="me-setting-tile" onclick="openQrInviteModal()">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:18px;">🪪</span>
+            <div>
+              <div style="font-size:13.5px;font-weight:700;">Cartão de Convite & QR Code</div>
+              <div style="font-size:11px;color:var(--muted);">Partilha o teu @ sem precisar digitar</div>
+            </div>
+          </div>
+          <span style="color:var(--accent);font-weight:800;font-size:13px;">Ver ›</span>
+        </div>
+
+        <button class="choice-btn" style="text-align:center;border-radius:14px;margin-bottom:0;" onclick="clearLocalCacheAction()">🧹 Limpar Cache Local / Rascunhos</button>
+      </div>
+
+      <div style="text-align:center;font-size:11px;color:var(--muted);padding:4px 0 10px;">
+        ElitesAPP v3.3 • Extraordinário
+      </div>
+    </section>
+  </main>
+
+  <button class="fab-adm-notice" id="fabNoticeBtn" onclick="openNoticeModal()">📢 Comunicado</button>
+  <button class="fab-plus" onclick="onPlusFab()">+</button>
+
+  <nav class="wjd-bottom-nav">
+    <button class="wjd-tab-btn active" id="tab-chats" onclick="switchTab('chats')">
+      <span class="icon-badge">💬<span class="alert-pip" id="pipChats">!</span></span>
+      <span>Conversas</span>
+    </button>
+    <button class="wjd-tab-btn" id="tab-updates" onclick="switchTab('updates')">
+      <span class="icon-badge">⭕</span>
+      <span>Atualizações</span>
+    </button>
+    <button class="wjd-tab-btn" id="tab-notices" onclick="switchTab('notices')">
+      <span class="icon-badge">📢</span>
+      <span>Comunicados</span>
+    </button>
+    <button class="wjd-tab-btn" id="tab-calls" onclick="switchTab('calls')">
+      <span class="icon-badge">📞</span>
+      <span>Chamadas</span>
+    </button>
+    <button class="wjd-tab-btn" id="tab-me" onclick="switchTab('me')">
+      <span class="icon-badge"><img id="navMeThumb" class="me-mini-avatar" src="" alt="" style="display:none;" /><span id="navMeFallback">👤</span></span>
+      <span>Eu</span>
+    </button>
+  </nav>
+
+  <div class="chat-room" id="chatRoom">
+    <div class="room-top">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button class="glass-icon-btn" onclick="closeChatRoom()">←</button>
+        <div class="avatar-circle" id="roomPeerAvatar" style="width:38px;height:38px;font-size:13px;">U</div>
+        <div style="min-width:0;">
+          <div class="name-online-box">
+            <span class="chat-name" id="roomPeerName">Nome</span>
+            <span class="online-dot" id="roomPeerOnlineDot" style="display:none;"></span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="roomPeerSub">@utilizador</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="glass-icon-btn" onclick="startCall('video')" title="Chamada de vídeo">📹</button>
+        <button class="glass-icon-btn" onclick="startCall('audio')" title="Chamada de voz">📞</button>
+      </div>
+    </div>
+
+    <div class="pinned-banner" id="pinnedBanner" onclick="scrollToPinnedMsg()">
+      <span>📌</span>
+      <div class="pinned-banner-text" id="pinnedBannerText">Mensagem fixada</div>
+      <button class="tiny-action" onclick="event.stopPropagation();unpinCurrentChatMsg()">✕</button>
+    </div>
+
+    <div class="room-msgs" id="roomMsgsArea"></div>
+
+    <div class="reply-preview-bar" id="replyPreviewBar">
+      <div class="reply-preview-content">
+        <div style="font-size:10.5px;font-weight:800;color:var(--accent);" id="replyPreviewAuthor">A responder</div>
+        <div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="replyPreviewSnippet">...</div>
+      </div>
+      <button class="tiny-action" onclick="cancelReplyOrEdit()">✕</button>
+    </div>
+
+    <div class="compose-options" id="composeOptionsBar">
+      <span id="composeFileLabel" style="color:var(--accent);font-weight:700;">📎 Mídia selecionada</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:700;">
+          <input type="checkbox" id="viewOnceCheckbox" /> 1x Visualização única
+        </label>
+        <button class="tiny-action" onclick="clearComposeFile()">✕</button>
+      </div>
+    </div>
+
+    <div class="room-bar">
+      <button class="glass-icon-btn" onclick="document.getElementById('roomPhotoInput').click()" title="Foto">📷</button>
+      <button class="glass-icon-btn" onclick="document.getElementById('roomVideoInput').click()" title="Vídeo">🎬</button>
+      <button class="glass-icon-btn" id="voiceRecBtn" onclick="toggleVoiceNote()" title="Áudio">🎤</button>
+
+      <input type="file" id="roomPhotoInput" accept="image/*" style="display:none;" onchange="onRoomMediaSelect(event,'image')" />
+      <input type="file" id="roomVideoInput" accept="video/*" style="display:none;" onchange="onRoomMediaSelect(event,'video')" />
+
+      <input type="text" id="roomMsgInput" class="room-input" placeholder="Mensagem" oninput="onRoomInputTyping()" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+      <button class="room-send" onclick="sendChatMessage()">➤</button>
+    </div>
+  </div>
+
+  <div class="view-once-modal" id="viewOnceModal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:800;color:var(--accent);">👁️ Visualização única (ao fechar desaparece)</span>
+      <button class="btn-pill-accent" onclick="closeViewOnceModal()">Fechar</button>
+    </div>
+    <div id="viewOnceStage" class="view-once-shield" style="flex:1;padding:12px;" oncontextmenu="return false;" ondragstart="return false;"></div>
+    <div style="text-align:center;font-size:11.5px;color:var(--muted);">Captura de ecrã bloqueada na visualização única</div>
+  </div>
+
+  <div class="call-overlay" id="callOverlay">
+    <div>
+      <div style="font-size:11.5px;letter-spacing:1px;opacity:0.8;" id="callTypeLabel">CHAMADA DE VOZ</div>
+      <h2 id="callPeerTitle" style="margin-top:4px;">Utilizador</h2>
+      <p id="callStatusText" style="font-size:13px;opacity:0.85;margin-top:2px;">A ligar...</p>
+    </div>
+
+    <div class="call-stage">
+      <video id="remoteCallVideo" autoplay playsinline></video>
+      <video id="localCallVideo" autoplay muted playsinline></video>
+      <div id="callAvatarCenter">
+        <div class="avatar-circle" id="callPeerAvatar" style="width:92px;height:92px;font-size:30px;margin:0 auto 10px;">JD</div>
+        <div style="font-size:13px;opacity:0.75;" id="callPeerHandle">@utilizador</div>
+      </div>
+    </div>
+
+    <div class="call-controls" id="callActiveControls">
+      <button class="c-btn" id="callMuteBtn" onclick="toggleCallMute()">🎤</button>
+      <button class="c-hang" onclick="endCall()">📵</button>
+    </div>
+
+    <div class="call-controls" id="callIncomingControls" style="display:none;">
+      <button class="c-ans" onclick="answerIncomingCall()">📞 Atender</button>
+      <button class="c-hang" onclick="rejectIncomingCall()">📵</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="addHandleModal" onclick="if(event.target===this) closeModal('addHandleModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Iniciar Conversa</h3>
+        <button class="modal-x" onclick="closeModal('addHandleModal')">&times;</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Digite o @utilizador exato de quem pretende contactar.</p>
+      <div class="form-group">
+        <label>@utilizador</label>
+        <div class="handle-input-group">
+          <span>@</span>
+          <input type="text" id="targetHandleInput" placeholder="ex: maria_silva" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9._]/g,'')" onkeydown="if(event.key==='Enter') openByHandle()" />
+        </div>
+      </div>
+      <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="openByHandle()">Abrir Conversa</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="chatActionsModal" onclick="if(event.target===this) closeModal('chatActionsModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="chatActionTitle">Opções da conversa</h3>
+        <button class="modal-x" onclick="closeModal('chatActionsModal')">&times;</button>
+      </div>
+      <button class="choice-btn" id="toggleArchiveActionBtn" onclick="confirmToggleArchive()">📦 Arquivar conversa</button>
+      <button class="choice-btn" id="toggleLockActionBtn" onclick="confirmToggleLock()">🔒 Trancar conversa com código</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="lockCodeModal" onclick="if(event.target===this) closeModal('lockCodeModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="lockModalHeading">Código das Conversas Trancadas</h3>
+        <button class="modal-x" onclick="closeModal('lockCodeModal')">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>Digite o código de trancar conversas</label>
+        <input type="password" id="lockCodeField" class="form-control" placeholder="Ex: 0000" onkeydown="if(event.key==='Enter') submitLockCode()" />
+      </div>
+      <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="submitLockCode()">Confirmar</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="deleteMsgModal" onclick="if(event.target===this) closeModal('deleteMsgModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Ações da mensagem</h3>
+        <button class="modal-x" onclick="closeModal('deleteMsgModal')">&times;</button>
+      </div>
+      <div class="quick-react-strip">
+        <button class="quick-react-btn" onclick="reactToSelectedMsg('👍')">👍</button>
+        <button class="quick-react-btn" onclick="reactToSelectedMsg('❤️')">❤️</button>
+        <button class="quick-react-btn" onclick="reactToSelectedMsg('😂')">😂</button>
+        <button class="quick-react-btn" onclick="reactToSelectedMsg('😮')">😮</button>
+        <button class="quick-react-btn" onclick="reactToSelectedMsg('🔥')">🔥</button>
+      </div>
+      <button class="choice-btn" onclick="startReplyToSelectedMsg()">↩️ Responder citando</button>
+      <button class="choice-btn" id="editMsgBtn" onclick="startEditSelectedMsg()">✏️ Editar mensagem (até 15 min)</button>
+      <button class="choice-btn" onclick="pinSelectedMsg()">📌 Fixar no topo da conversa</button>
+      <button class="choice-btn" onclick="runDeleteMsg('me')">🗑️ Eliminar só para mim</button>
+      <button class="choice-btn warn" id="delForEveryoneBtn" onclick="runDeleteMsg('everyone')">💣 Eliminar para todos</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="storyModal" onclick="if(event.target===this) closeModal('storyModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Novo Status</h3>
+        <button class="modal-x" onclick="closeModal('storyModal')">&times;</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">O status é apagado automaticamente após 24 horas.</p>
+      <div class="form-group">
+        <label>Texto</label>
+        <input type="text" id="storyTextInput" class="form-control" placeholder="O que está a acontecer?" />
+      </div>
+      <div class="form-group">
+        <label>Foto (opcional)</label>
+        <input type="file" id="storyFileInput" accept="image/*" class="form-control" onchange="onStoryFileChange(event)" />
+      </div>
+      <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="publishStory()">Publicar</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="viewStoryModal" onclick="if(event.target===this) closeModal('viewStoryModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="storyAuthorHeading">Status</h3>
+        <button class="modal-x" onclick="closeModal('viewStoryModal')">&times;</button>
+      </div>
+      <div id="storyRemainingMeta" style="font-size:11px;color:var(--accent);margin-bottom:8px;"></div>
+      <img id="storyDetailImg" style="width:100%;max-height:250px;object-fit:cover;border-radius:12px;display:none;margin-bottom:10px;" />
+      <p id="storyDetailText" style="font-size:14.5px;line-height:1.45;"></p>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="admPinModal" onclick="if(event.target===this) closeModal('admPinModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Acesso ADM</h3>
+        <button class="modal-x" onclick="closeModal('admPinModal')">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>PIN do ADM</label>
+        <input type="password" id="admPinInput" class="form-control" placeholder="Digite o PIN..." onkeydown="if(event.key==='Enter') checkAdmPin()" />
+      </div>
+      <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="checkAdmPin()">Entrar como ADM</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="noticeModal" onclick="if(event.target===this) closeModal('noticeModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Novo Comunicado (ADM)</h3>
+        <button class="modal-x" onclick="closeModal('noticeModal')">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>Título *</label>
+        <input type="text" id="noticeTitleInput" class="form-control" placeholder="Ex: Aviso Oficial" />
+      </div>
+      <div class="form-group">
+        <label>Mensagem *</label>
+        <textarea id="noticeBodyInput" class="form-control" rows="3" placeholder="Escreva o comunicado..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Imagem (opcional)</label>
+        <input type="file" accept="image/*" class="form-control" onchange="onNoticeFileChange(event)" />
+      </div>
+      <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="publishNotice()">Publicar Comunicado</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="editNameModal" onclick="if(event.target===this) closeModal('editNameModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Alterar Nome</h3>
+        <button class="modal-x" onclick="closeModal('editNameModal')">&times;</button>
+      </div>
+      <div class="form-group">
+        <label>Nome de exibição</label>
+        <input type="text" id="editNameInput" class="form-control" placeholder="O teu nome completo" onkeydown="if(event.key==='Enter') saveMyDisplayName()" />
+      </div>
+      <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="saveMyDisplayName()">Atualizar Nome</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="qrInviteModal" onclick="if(event.target===this) closeModal('qrInviteModal')">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-head">
+        <h3>Meu Cartão Elites</h3>
+        <button class="modal-x" onclick="closeModal('qrInviteModal')">&times;</button>
+      </div>
+      <div class="qr-card">
+        <img id="myQrImg" src="" alt="QR Code" style="width:180px;height:180px;display:block;border-radius:8px;" />
+        <div style="color:#0b1116;font-weight:900;font-size:15px;margin-top:8px;" id="qrCardHandle">@utilizador</div>
+        <div style="color:#475569;font-size:11px;">ElitesAPP</div>
+      </div>
+      <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="copyMyHandle()">📋 Copiar o meu @utilizador</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="forgotPwModal" onclick="if(event.target===this) closeModal('forgotPwModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🔑 Recuperar Palavra-passe</h3>
+        <button class="modal-x" onclick="closeModal('forgotPwModal')">&times;</button>
+      </div>
+      <div id="forgotStep1">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Indica o teu @utilizador para responderes à pergunta secreta criada no dia do registo.</p>
+        <div class="form-group">
+          <label>Nome de Utilizador (@)</label>
+          <div class="handle-input-group">
+            <span>@</span>
+            <input type="text" id="forgotUserInput" placeholder="ex: jaime_jd" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9._]/g,'')" onkeydown="if(event.key==='Enter') lookupSecretQuestion()" />
+          </div>
+        </div>
+        <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="lookupSecretQuestion()">Buscar Pergunta Secreta</button>
+      </div>
+
+      <div id="forgotStep2" style="display:none;">
+        <div style="background:rgba(255,255,255,0.06);border:1px solid var(--glass-border);border-radius:14px;padding:11px;margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;">PERGUNTA SECRETA</div>
+          <div style="font-size:14px;font-weight:800;color:var(--accent);margin-top:3px;" id="forgotQuestionText">...</div>
+        </div>
+        <div class="form-group">
+          <label>A tua resposta secreta *</label>
+          <div class="pw-wrap">
+            <input type="password" id="forgotAnswerInput" class="form-control" placeholder="Digite a resposta exata" />
+            <button type="button" class="pw-eye-btn" onclick="togglePwVisibility('forgotAnswerInput', this)">👁️</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nova palavra-passe *</label>
+          <div class="pw-wrap">
+            <input type="password" id="forgotNewPwInput" class="form-control" placeholder="Nova palavra-passe" />
+            <button type="button" class="pw-eye-btn" onclick="togglePwVisibility('forgotNewPwInput', this)">👁️</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirmar nova palavra-passe *</label>
+          <div class="pw-wrap">
+            <input type="password" id="forgotNewPwConfirmInput" class="form-control" placeholder="Repita a nova palavra-passe" />
+            <button type="button" class="pw-eye-btn" onclick="togglePwVisibility('forgotNewPwConfirmInput', this)">👁️</button>
+          </div>
+        </div>
+        <button class="btn-pill-accent" style="width:100%;padding:11px;border-radius:12px;" onclick="confirmResetPassword()">Alterar Palavra-passe</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-bar" id="toastBar"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, where
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBVjHi5nLvWwKfCfogc7mRH_MBOlcV2uII",
+      authDomain: "imptel-connecta.firebaseapp.com",
+      projectId: "imptel-connecta",
+      storageBucket: "imptel-connecta.firebasestorage.app",
+      messagingSenderId: "582135445017",
+      appId: "1:582135445017:web:29abeb46f6921f62069c88",
+      measurementId: "G-036F8KHVEZ"
+    };
+
+    const ADM_PIN = "022010";
+    const APP_VERSION_TAG = "v3.2-24h";
+    const SESSION_KEY = "wjd_session_v3";
+    const WALLPAPER_KEY = "wjd_wallpaper_v3";
+    const DISMISSED_UPD_KEY = "wjd_dismissed_upd";
+    const STORY_TTL_MS = 24 * 60 * 60 * 1000;
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getFirestore(app);
+
+    let authMode = "login";
+    let currentUser = null;
+    let isAdm = sessionStorage.getItem("wjd_adm") === "true";
+    let currentTab = "chats";
+    let chatFilter = "all";
+    let viewingArchived = false;
+    let viewingLocked = false;
+    let lockedSessionUnlocked = false;
+    let pendingLockAction = null;
+
+    let activePeer = null;
+    let actionTargetHandle = null;
+    let deleteTargetId = null;
+    let replyToMsg = null;
+    let editingMsgId = null;
+    let typingTimer = null;
+    let unsubTyping = null;
+    let peerTypingState = "";
+    let offlineQueue = [];
+
+    let usersMap = {};
+    let messagesList = [];
+    let storiesList = [];
+    let callsList = [];
+    let noticesList = [];
+    let cloudUpdateInfo = null;
+
+    let archivedChats = [];
+    let lockedChats = [];
+    let lockPasscode = "";
+    let appLockPin = "";
+    let notificationsEnabled = true;
+
+    let regAvatarData = "";
+    let storyImgData = "";
+    let noticeImgData = "";
+    let composedMedia = { type: "", data: "" };
+
+    let audioRecorder = null;
+    let audioChunks = [];
+    let isRecordingAudio = false;
+    let presenceTimer = null;
+    let storyCleanupTimer = null;
+    let alertedMsgIds = new Set();
+    let initialMsgsLoaded = false;
+
+    const RTC_CONF = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+    let rtcPeer = null;
+    let rtcLocalStream = null;
+    let activeCallId = null;
+    let unsubCallDoc = null;
+    let unsubIncoming = null;
+    let callSecondsTimer = null;
+    let isMuted = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBar");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimeout);
+      window.__toastTimeout = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escHtml(v) {
+      return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getInitials(name) {
+      const p = String(name || "WJ").trim().split(/\s+/);
+      return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase() || "WJ";
+    }
+
+    function formatHour(ts) {
+      if (!ts) return "";
+      return new Date(ts).toLocaleTimeString("pt-AO", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getStoryExpiry(story) {
+      if (typeof story?.expiresAt === "number" && story.expiresAt > 0) return story.expiresAt;
+      return Number(story?.criadoEm || 0) + STORY_TTL_MS;
+    }
+
+    function isStoryExpired(story) {
+      return Date.now() >= getStoryExpiry(story);
+    }
+
+    function formatRemainingHours(story) {
+      const remMs = Math.max(0, getStoryExpiry(story) - Date.now());
+      const hrs = Math.floor(remMs / (60 * 60 * 1000));
+      const mins = Math.floor((remMs % (60 * 60 * 1000)) / (60 * 1000));
+      if (hrs > 0) return `Expira em ${hrs}h ${mins}m`;
+      return `Expira em ${mins}m`;
+    }
+
+    function pruneExpiredStories() {
+      const expired = storiesList.filter(isStoryExpired);
+      if (expired.length > 0) {
+        storiesList = storiesList.filter(s => !isStoryExpired(s));
+        expired.forEach(s => {
+          if (s.id) {
+            deleteDoc(doc(db, "jd_stories", s.id)).catch(() => {});
+          }
+        });
+        renderChats();
+        renderStories();
+      }
+    }
+
+    function isOnline(u) {
+      return Boolean(u?.lastSeen) && (Date.now() - Number(u.lastSeen)) < 45000;
+    }
+
+    async function hashText(str) {
+      try {
+        if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) {}
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      const s = String(str || "");
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (c + i * 31);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+    }
+
+    function compressImage(file, maxW = 680, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    let sharedAudioCtx = null;
+    function playChime() {
+      try {
+        if (!sharedAudioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          sharedAudioCtx = new Ctx();
+        }
+        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
+        const ctx = sharedAudioCtx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1180, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    async function triggerAlert(title, body) {
+      if (!notificationsEnabled) return;
+      playChime();
+      if ("Notification" in window) {
+        if (Notification.permission === "default") await Notification.requestPermission().catch(() => {});
+        if (Notification.permission === "granted") {
+          try { new Notification(title, { body }); } catch (e) {}
+        }
+      }
+    }
+
+    function setExclamationPip(show) {
+      document.getElementById("pipChats").classList.toggle("show", Boolean(show));
+    }
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    function highlightActiveThemeButtons(themeName) {
+      document.querySelectorAll(".me-theme-pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.themeOpt === themeName);
+      });
+    }
+
+    window.pickTheme = function (themeName, btnEl) {
+      document.documentElement.setAttribute("data-theme", themeName);
+      if (currentUser) {
+        localStorage.setItem("wjd_theme_" + currentUser.username, themeName);
+        updateDoc(doc(db, "jd_usuarios", currentUser.username), { tema: themeName }).catch(() => {});
+      } else {
+        localStorage.setItem("wjd_theme_guest", themeName);
+      }
+      if (btnEl) {
+        btnEl.parentElement.querySelectorAll(".theme-swatch, .me-theme-pill").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+      highlightActiveThemeButtons(themeName);
+    };
+
+    function applySavedWallpaper(username) {
+      const key = username ? WALLPAPER_KEY + "_" + username : WALLPAPER_KEY + "_guest";
+      const customBg = localStorage.getItem(key) || "";
+      const wp = document.getElementById("appWallpaper");
+      if (customBg) {
+        wp.style.backgroundImage = `url("${customBg}")`;
+      } else {
+        wp.style.backgroundImage = "";
+      }
+    }
+
+    window.onWallpaperPick = async function (ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const compressed = await compressImage(f, 900, 0.72);
+      const key = currentUser ? WALLPAPER_KEY + "_" + currentUser.username : WALLPAPER_KEY + "_guest";
+      localStorage.setItem(key, compressed);
+      applySavedWallpaper(currentUser?.username);
+      showToast("Imagem de fundo aplicada!");
+    };
+
+    window.resetWallpaper = function () {
+      const key = currentUser ? WALLPAPER_KEY + "_" + currentUser.username : WALLPAPER_KEY + "_guest";
+      localStorage.removeItem(key);
+      applySavedWallpaper(currentUser?.username);
+      showToast("Fundo transparente restaurado.");
+    };
+
+    window.togglePwVisibility = function (inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPw = inp.type === "password";
+      inp.type = isPw ? "text" : "password";
+      if (btn) btn.textContent = isPw ? "🙈" : "👁️";
+    };
+
+    window.setAuthMode = function (mode) {
+      authMode = mode;
+      const reg = mode === "register";
+      document.getElementById("authRegTab").classList.toggle("active", reg);
+      document.getElementById("authLoginTab").classList.toggle("active", !reg);
+      document.getElementById("authRegisterFields").style.display = reg ? "block" : "none";
+      const extra = document.getElementById("authRegConfirmAndSecret");
+      if (extra) extra.style.display = reg ? "block" : "none";
+      const sub = document.getElementById("authSubtitleText");
+      if (sub) sub.textContent = reg ? "Cria a tua conta ElitesAPP" : "Inicia sessão na tua conta";
+      const footer = document.getElementById("authFooterLinks");
+      if (footer) footer.style.display = reg ? "none" : "block";
+      document.getElementById("authSubmitBtn").textContent = reg ? "Criar Conta" : "Entrar";
+    };
+
+    window.onRegAvatarChange = async function (ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      regAvatarData = await compressImage(f, 360, 0.72);
+      document.getElementById("regAvatarBox").innerHTML = `<img src="${regAvatarData}" />`;
+    };
+
+    window.submitAuth = async function () {
+      const username = document.getElementById("authUserField").value.trim().toLowerCase();
+      const pw = document.getElementById("authPassField").value;
+      if (username.length < 3 || !pw) { showToast("Preencha o @utilizador e a palavra-passe."); return; }
+      const pwHash = await hashText(pw);
+      const userRef = doc(db, "jd_usuarios", username);
+
+      try {
+        if (authMode === "register") {
+          const nome = document.getElementById("regNameField").value.trim();
+          const email = document.getElementById("regEmailField").value.trim().toLowerCase();
+          const pwConfirm = document.getElementById("authPassConfirmField").value;
+          const secretQ = document.getElementById("regSecretQField").value.trim();
+          const secretA = document.getElementById("regSecretAField").value.trim().toLowerCase();
+
+          if (!nome || !email || !email.includes("@")) { showToast("Preencha nome e e-mail válido."); return; }
+          if (pw.length < 4) { showToast("A palavra-passe deve ter pelo menos 4 caracteres."); return; }
+          if (pw !== pwConfirm) { showToast("As palavras-passe não coincidem!"); return; }
+          if (secretQ.length < 4 || !secretA) { showToast("Preenche a pergunta secreta e a palavra-chave."); return; }
+
+          const snap = await getDoc(userRef);
+          if (snap.exists()) { showToast(`@${username} já existe.`); return; }
+
+          // Check duplicate email
+          const emailQuery = query(collection(db, "jd_usuarios"), where("email", "==", email));
+          const emailSnap = await getDocs(emailQuery);
+          if (!emailSnap.empty) { showToast("Já existe uma conta com esse e-mail!"); return; }
+
+          const secretHash = await hashText(secretA);
+          const tema = document.documentElement.getAttribute("data-theme") || "emerald";
+          const profile = {
+            nome, email, username, pwHash, secretQ, secretHash, avatar: regAvatarData || "",
+            bio: "", tema, criadoEm: Date.now(), lastSeen: Date.now()
+          };
+          await setDoc(userRef, profile);
+          onAuthenticated(profile);
+          showToast("Conta criada com sucesso!");
+        } else {
+          const snap = await getDoc(userRef);
+          if (!snap.exists()) { showToast("Conta não encontrada."); return; }
+          const data = snap.data();
+          if (data.pwHash !== pwHash) { showToast("Palavra-passe incorreta."); return; }
+          await updateDoc(userRef, { lastSeen: Date.now() }).catch(() => {});
+          onAuthenticated({ ...data, lastSeen: Date.now() });
+        }
+      } catch (e) {
+        console.error(e);
+        showToast("Erro de ligação ao Firebase. Verifica a internet.");
+      }
+    };
+
+    let forgotTargetHandle = null;
+
+    window.openForgotPasswordModal = function () {
+      forgotTargetHandle = null;
+      document.getElementById("forgotStep1").style.display = "block";
+      document.getElementById("forgotStep2").style.display = "none";
+      document.getElementById("forgotUserInput").value = document.getElementById("authUserField").value.trim().toLowerCase();
+      document.getElementById("forgotAnswerInput").value = "";
+      document.getElementById("forgotNewPwInput").value = "";
+      document.getElementById("forgotNewPwConfirmInput").value = "";
+      document.getElementById("forgotPwModal").classList.add("open");
+    };
+
+    window.lookupSecretQuestion = async function () {
+      const handle = document.getElementById("forgotUserInput").value.trim().toLowerCase().replace(/^@/, "");
+      if (!handle) { showToast("Digite o teu @utilizador."); return; }
+      try {
+        const snap = await getDoc(doc(db, "jd_usuarios", handle));
+        if (!snap.exists()) { showToast("Conta não encontrada."); return; }
+        const data = snap.data();
+        if (!data.secretQ || !data.secretHash) {
+          showToast("Esta conta antiga não tem pergunta secreta registada.");
+          return;
+        }
+        forgotTargetHandle = handle;
+        document.getElementById("forgotQuestionText").textContent = data.secretQ;
+        document.getElementById("forgotStep1").style.display = "none";
+        document.getElementById("forgotStep2").style.display = "block";
+      } catch (e) {
+        showToast("Erro de ligação. Verifica a internet.");
+      }
+    };
+
+    window.confirmResetPassword = async function () {
+      if (!forgotTargetHandle) return;
+      const ans = document.getElementById("forgotAnswerInput").value.trim().toLowerCase();
+      const newPw = document.getElementById("forgotNewPwInput").value;
+      const newPwConfirm = document.getElementById("forgotNewPwConfirmInput").value;
+      if (!ans || !newPw) { showToast("Preenche todos os campos."); return; }
+      if (newPw.length < 4) { showToast("A nova palavra-passe deve ter pelo menos 4 caracteres."); return; }
+      if (newPw !== newPwConfirm) { showToast("As novas palavras-passe não coincidem!"); return; }
+
+      try {
+        const snap = await getDoc(doc(db, "jd_usuarios", forgotTargetHandle));
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const ansHash = await hashText(ans);
+        if (ansHash !== data.secretHash) {
+          showToast("Resposta secreta incorreta!");
+          return;
+        }
+        const newPwHash = await hashText(newPw);
+        await updateDoc(doc(db, "jd_usuarios", forgotTargetHandle), { pwHash: newPwHash });
+        closeModal("forgotPwModal");
+        document.getElementById("authUserField").value = forgotTargetHandle;
+        document.getElementById("authPassField").value = newPw;
+        showToast("Palavra-passe alterada! Agora podes entrar.");
+      } catch (e) {
+        showToast("Erro ao atualizar palavra-passe.");
+      }
+    };
+
+    function onAuthenticated(user) {
+      currentUser = user;
+      const safeCache = {
+        username: user.username,
+        nome: user.nome || user.username,
+        email: user.email || "",
+        avatar: user.avatar || "",
+        bio: user.bio || "",
+        tema: user.tema || "emerald",
+        criadoEm: user.criadoEm || Date.now(),
+        lastSeen: user.lastSeen || Date.now()
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(safeCache));
+      const savedTheme = localStorage.getItem("wjd_theme_" + user.username) || user.tema || "emerald";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      applySavedWallpaper(user.username);
+
+      archivedChats = JSON.parse(localStorage.getItem("wjd_arch_" + user.username) || "[]");
+      lockedChats = JSON.parse(localStorage.getItem("wjd_lock_chats_" + user.username) || "[]");
+      lockPasscode = localStorage.getItem("wjd_lock_pin_" + user.username) || "";
+      appLockPin = localStorage.getItem("wjd_app_pin_" + user.username) || "";
+      notificationsEnabled = localStorage.getItem("wjd_notif_" + user.username) !== "false";
+
+      document.getElementById("authScreen").classList.add("hidden");
+      syncMeTabUi();
+
+      if (appLockPin) {
+        document.getElementById("appLockScreen").classList.add("open");
+      }
+
+      loadOfflineQueue();
+      window.addEventListener('online', () => { if (offlineQueue.length) retryOfflineQueue(); });
+      startHeartbeat();
+      startStoryExpiryLoop();
+      attachRealtimeStreams();
+    }
+
+    window.unlockAppWithPin = function () {
+      const typed = document.getElementById("unlockPinInput").value.trim();
+      if (typed === appLockPin) {
+        document.getElementById("unlockPinInput").value = "";
+        document.getElementById("appLockScreen").classList.remove("open");
+        showToast("Desbloqueado!");
+      } else {
+        showToast("PIN incorreto.");
+      }
+    };
+
+    function startHeartbeat() {
+      clearInterval(presenceTimer);
+      const beat = async () => {
+        if (!currentUser) return;
+        try { await updateDoc(doc(db, "jd_usuarios", currentUser.username), { lastSeen: Date.now() }); } catch (e) {}
+      };
+      beat();
+      presenceTimer = setInterval(beat, 20000);
+    }
+
+    function startStoryExpiryLoop() {
+      clearInterval(storyCleanupTimer);
+      pruneExpiredStories();
+      storyCleanupTimer = setInterval(pruneExpiredStories, 60000);
+    }
+
+    window.logoutAccount = async function () {
+      if (currentUser) {
+        try { await updateDoc(doc(db, "jd_usuarios", currentUser.username), { lastSeen: 0 }); } catch (e) {}
+      }
+      clearInterval(presenceTimer);
+      clearInterval(storyCleanupTimer);
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById("authScreen").classList.remove("hidden");
+    };
+
+    function syncMeTabUi() {
+      if (!currentUser) return;
+      document.getElementById("meDisplayName").textContent = currentUser.nome || currentUser.username;
+      document.getElementById("meDisplayEmail").textContent = currentUser.email || "Conta ElitesAPP";
+      document.getElementById("meDisplayHandle").textContent = "@" + currentUser.username;
+      document.getElementById("meBioInput").value = currentUser.bio || "";
+      document.getElementById("appPinConfigInput").value = appLockPin || "";
+
+      const sw = document.getElementById("notifToggleSwitch");
+      const sub = document.getElementById("notifSubLabel");
+      if (sw) sw.classList.toggle("on", notificationsEnabled);
+      if (sub) sub.textContent = notificationsEnabled ? "Ativas • Alertas de mensagens e chamadas" : "Desativadas • Silencioso";
+
+      const lockedLbl = document.getElementById("meLockedCountLabel");
+      if (lockedLbl) lockedLbl.textContent = String(lockedChats.length);
+      const wPts = document.getElementById("meWalletPtsLabel");
+      if (wPts) wPts.textContent = String(getLocalWallet().balance);
+
+      // Compute profile stats
+      const peersSet = new Set();
+      messagesList.forEach(m => {
+        if (!(m.apagadaPor || []).includes(currentUser.username)) {
+          if (m.de === currentUser.username && m.para) peersSet.add(m.para);
+          if (m.para === currentUser.username && m.de) peersSet.add(m.de);
+        }
+      });
+      const myActiveStories = storiesList.filter(s => s.autor === currentUser.username && !isStoryExpired(s)).length;
+      const myCalls = callsList.filter(c => c.de === currentUser.username || c.para === currentUser.username).length;
+
+      const elChats = document.getElementById("meStatChats");
+      const elStories = document.getElementById("meStatStories");
+      const elCalls = document.getElementById("meStatCalls");
+      if (elChats) elChats.textContent = String(peersSet.size);
+      if (elStories) elStories.textContent = String(myActiveStories);
+      if (elCalls) elCalls.textContent = String(myCalls);
+
+      const activeTheme = document.documentElement.getAttribute("data-theme") || "emerald";
+      highlightActiveThemeButtons(activeTheme);
+
+      const av = document.getElementById("meProfileAvatar");
+      const navImg = document.getElementById("navMeThumb");
+      const navFb = document.getElementById("navMeFallback");
+      if (currentUser.avatar) {
+        av.innerHTML = `<img src="${currentUser.avatar}" />`;
+        navImg.src = currentUser.avatar;
+        navImg.style.display = "block";
+        navFb.style.display = "none";
+      } else {
+        av.textContent = getInitials(currentUser.nome);
+        navImg.style.display = "none";
+        navFb.style.display = "inline";
+      }
+    }
+
+    window.copyMyHandle = async function () {
+      if (!currentUser) return;
+      const tag = "@" + currentUser.username;
+      try {
+        await navigator.clipboard.writeText(tag);
+        showToast(`Copiado: ${tag}`);
+      } catch (e) {
+        showToast(`Teu utilizador: ${tag}`);
+      }
+    };
+
+    window.openEditNameModal = function () {
+      if (!currentUser) return;
+      document.getElementById("editNameInput").value = currentUser.nome || "";
+      document.getElementById("editNameModal").classList.add("open");
+      setTimeout(() => document.getElementById("editNameInput").focus(), 100);
+    };
+
+    window.saveMyDisplayName = async function () {
+      if (!currentUser) return;
+      const novoNome = document.getElementById("editNameInput").value.trim();
+      if (novoNome.length < 2) { showToast("Digite um nome válido."); return; }
+      await updateDoc(doc(db, "jd_usuarios", currentUser.username), { nome: novoNome });
+      currentUser.nome = novoNome;
+      closeModal("editNameModal");
+      syncMeTabUi();
+      showToast("Nome atualizado!");
+    };
+
+    window.openLockedChatsFromMe = function () {
+      switchTab("chats");
+      openLockedChatsFlow();
+    };
+
+    window.updateMyAvatar = async function (ev) {
+      const f = ev.target.files?.[0];
+      if (!f || !currentUser) return;
+      const img = await compressImage(f, 360, 0.72);
+      await updateDoc(doc(db, "jd_usuarios", currentUser.username), { avatar: img });
+      currentUser.avatar = img;
+      syncMeTabUi();
+      showToast("Foto de perfil atualizada!");
+    };
+
+    window.saveMyBio = async function () {
+      if (!currentUser) return;
+      const bio = document.getElementById("meBioInput").value.trim();
+      await updateDoc(doc(db, "jd_usuarios", currentUser.username), { bio });
+      currentUser.bio = bio;
+      showToast("Biografia guardada!");
+    };
+
+    window.toggleNotificationsPref = function () {
+      if (!currentUser) return;
+      notificationsEnabled = !notificationsEnabled;
+      localStorage.setItem("wjd_notif_" + currentUser.username, String(notificationsEnabled));
+      syncMeTabUi();
+      showToast(notificationsEnabled ? "Notificações ativas." : "Notificações desativadas.");
+    };
+
+    window.saveAppPin = function () {
+      if (!currentUser) return;
+      appLockPin = document.getElementById("appPinConfigInput").value.trim();
+      localStorage.setItem("wjd_app_pin_" + currentUser.username, appLockPin);
+      showToast(appLockPin ? "PIN de bloqueio do APP guardado!" : "Bloqueio por PIN removido.");
+    };
+
+    window.switchTab = function (tab) {
+      currentTab = tab;
+      const map = { chats: "viewChats", updates: "viewUpdates", notices: "viewNotices", calls: "viewCalls", me: "viewMe" };
+      Object.entries(map).forEach(([k, secId]) => {
+        document.getElementById("tab-" + k).classList.toggle("active", k === tab);
+        document.getElementById(secId).style.display = k === tab ? "block" : "none";
+      });
+      document.getElementById("fabNoticeBtn").classList.toggle("show", tab === "notices" && isAdm);
+      if (tab === "chats") setExclamationPip(false);
+      if (tab === "updates") { pruneExpiredStories(); renderStories(); }
+      if (tab === "notices") renderNoticesTab();
+      if (tab === "me") syncMeTabUi();
+    };
+
+    window.setChatFilter = function (f) {
+      chatFilter = f;
+      ["all", "unread", "online"].forEach(x => document.getElementById("chip-" + x).classList.toggle("active", x === f));
+      renderChats();
+    };
+
+    window.onPlusFab = function () {
+      if (currentTab === "updates") openStoryModal();
+      else openDirectContactModal();
+    };
+
+    window.openDirectContactModal = function () {
+      document.getElementById("targetHandleInput").value = "";
+      document.getElementById("addHandleModal").classList.add("open");
+      setTimeout(() => document.getElementById("targetHandleInput").focus(), 100);
+    };
+
+    window.openByHandle = async function () {
+      const handle = document.getElementById("targetHandleInput").value.trim().toLowerCase().replace(/^@/, "");
+      if (!handle) { showToast("Digite o @utilizador."); return; }
+      if (handle === currentUser.username) { showToast("Esse é o seu próprio @utilizador."); return; }
+      let peer = usersMap[handle];
+      if (!peer) {
+        const snap = await getDoc(doc(db, "jd_usuarios", handle));
+        if (snap.exists()) peer = snap.data();
+      }
+      if (!peer) { showToast(`@${handle} não encontrado.`); return; }
+      closeModal("addHandleModal");
+      openRoomWithUser(peer);
+    };
+
+    window.toggleArchivedMode = function () {
+      viewingArchived = !viewingArchived;
+      viewingLocked = false;
+      renderChats();
+    };
+
+    window.openLockedChatsFlow = function () {
+      if (viewingLocked) {
+        viewingLocked = false;
+        lockedSessionUnlocked = false;
+        renderChats();
+        return;
+      }
+      if (!lockPasscode) {
+        viewingLocked = true;
+        lockedSessionUnlocked = true;
+        renderChats();
+        return;
+      }
+      if (lockedSessionUnlocked) {
+        viewingLocked = true;
+        renderChats();
+        return;
+      }
+      pendingLockAction = { mode: "open-locked" };
+      document.getElementById("lockModalHeading").textContent = "Desbloquear Conversas Trancadas";
+      document.getElementById("lockCodeField").value = "";
+      document.getElementById("lockCodeModal").classList.add("open");
+    };
+
+    window.openChatOptionsModal = function (ev, handle) {
+      ev.stopPropagation();
+      actionTargetHandle = handle;
+      const u = usersMap[handle] || { nome: handle };
+      document.getElementById("chatActionTitle").textContent = `${u.nome} (@${handle})`;
+      document.getElementById("toggleArchiveActionBtn").textContent = archivedChats.includes(handle) ? "📤 Desarquivar conversa" : "📦 Arquivar conversa";
+      document.getElementById("toggleLockActionBtn").textContent = lockedChats.includes(handle) ? "🔓 Remover tranca" : "🔒 Trancar conversa com código";
+      document.getElementById("chatActionsModal").classList.add("open");
+    };
+
+    window.confirmToggleArchive = function () {
+      if (!actionTargetHandle) return;
+      if (archivedChats.includes(actionTargetHandle)) {
+        archivedChats = archivedChats.filter(x => x !== actionTargetHandle);
+      } else {
+        archivedChats.push(actionTargetHandle);
+      }
+      localStorage.setItem("wjd_arch_" + currentUser.username, JSON.stringify(archivedChats));
+      closeModal("chatActionsModal");
+      renderChats();
+    };
+
+    window.confirmToggleLock = function () {
+      if (!actionTargetHandle) return;
+      closeModal("chatActionsModal");
+      if (!lockPasscode) {
+        pendingLockAction = { mode: "set-pin-and-lock", handle: actionTargetHandle };
+        document.getElementById("lockModalHeading").textContent = "Criar código para trancar conversas";
+        document.getElementById("lockCodeField").value = "";
+        document.getElementById("lockCodeModal").classList.add("open");
+        return;
+      }
+      applyLockToggle(actionTargetHandle);
+    };
+
+    window.submitLockCode = function () {
+      const code = document.getElementById("lockCodeField").value.trim();
+      if (!code) { showToast("Digite um código."); return; }
+
+      if (pendingLockAction?.mode === "set-pin-and-lock") {
+        lockPasscode = code;
+        lockedSessionUnlocked = true;
+        localStorage.setItem("wjd_lock_pin_" + currentUser.username, lockPasscode);
+        closeModal("lockCodeModal");
+        applyLockToggle(pendingLockAction.handle);
+        pendingLockAction = null;
+        return;
+      }
+
+      if (code !== lockPasscode) { showToast("Código incorreto."); return; }
+      closeModal("lockCodeModal");
+      if (pendingLockAction?.mode === "open-locked") {
+        lockedSessionUnlocked = true;
+        viewingLocked = true;
+        viewingArchived = false;
+        renderChats();
+      }
+      pendingLockAction = null;
+    };
+
+    function applyLockToggle(handle) {
+      if (lockedChats.includes(handle)) {
+        lockedChats = lockedChats.filter(x => x !== handle);
+        showToast(`@${handle} destrancada.`);
+      } else {
+        lockedChats.push(handle);
+        showToast(`@${handle} trancada com código.`);
+      }
+      localStorage.setItem("wjd_lock_chats_" + currentUser.username, JSON.stringify(lockedChats));
+      renderChats();
+    }
+
+    function renderChats() {
+      if (!currentUser) return;
+      const box = document.getElementById("chatsContainer");
+      const search = document.getElementById("searchChatsInput").value.trim().toLowerCase().replace(/^@/, "");
+      document.getElementById("archivedCount").textContent = archivedChats.length;
+      document.getElementById("lockedCount").textContent = lockedChats.length;
+      document.getElementById("archivedLabel").textContent = viewingArchived ? "← Voltar às conversas" : "Arquivadas";
+
+      const visibleMsgs = messagesList.filter(m => !(m.apagadaPor || []).includes(currentUser.username));
+      const convMap = {};
+      visibleMsgs.forEach(m => {
+        const peer = m.de === currentUser.username ? m.para : m.de;
+        if (!peer || peer === currentUser.username) return;
+        if (!convMap[peer] || (m.criadoEm || 0) > (convMap[peer].last.criadoEm || 0)) {
+          convMap[peer] = { last: m, unread: false };
+        }
+      });
+
+      Object.keys(convMap).forEach(peer => {
+        convMap[peer].unread = visibleMsgs.some(m => m.de === peer && m.para === currentUser.username && !m.lida);
+      });
+
+      let list = Object.entries(convMap).map(([handle, info]) => ({
+        handle,
+        user: usersMap[handle] || { nome: handle, username: handle, avatar: "", lastSeen: 0 },
+        ...info
+      }));
+
+      if (viewingLocked) {
+        list = list.filter(x => lockedChats.includes(x.handle));
+      } else if (viewingArchived) {
+        list = list.filter(x => archivedChats.includes(x.handle) && !lockedChats.includes(x.handle));
+      } else {
+        list = list.filter(x => !archivedChats.includes(x.handle) && !lockedChats.includes(x.handle));
+      }
+
+      if (chatFilter === "unread") list = list.filter(x => x.unread);
+      if (chatFilter === "online") list = list.filter(x => isOnline(x.user));
+      if (search) {
+        list = list.filter(x =>
+          x.handle.includes(search) ||
+          (x.user.nome || "").toLowerCase().includes(search) ||
+          (x.last.texto || "").toLowerCase().includes(search)
+        );
+      }
+
+      list.sort((a, b) => (b.last.criadoEm || 0) - (a.last.criadoEm || 0));
+
+      if (list.length === 0) {
+        box.innerHTML = `<div style="padding:36px 18px;text-align:center;color:var(--muted);font-size:13px;">${viewingLocked ? "Nenhuma conversa trancada." : "Toque em + para iniciar uma conversa pelo @utilizador."}</div>`;
+        return;
+      }
+
+      const activeStories = storiesList.filter(s => !isStoryExpired(s));
+
+      box.innerHTML = list.map(item => {
+        const online = isOnline(item.user);
+        const hasStory = activeStories.some(s => s.autor === item.handle);
+        const txt = item.last.apagadaParaTodos
+          ? "🚫 Mensagem eliminada"
+          : item.last.visualizacaoUnica
+            ? "👁️ Visualização única"
+            : (item.last.texto || (item.last.mediaType === "image" ? "📷 Foto" : item.last.mediaType === "video" ? "🎬 Vídeo" : item.last.mediaType === "audio" ? "🎤 Áudio" : ""));
+        const ticks = item.last.de === currentUser.username ? `<span class="ticks ${item.last.lida ? "seen" : ""}">✓✓</span> ` : "";
+
+        return `
+          <div class="chat-row" onclick="openRoomByHandle('${item.handle}')">
+            <div class="avatar-circle ${hasStory ? "story-ring" : ""}">${item.user.avatar ? `<img src="${item.user.avatar}"/>` : getInitials(item.user.nome)}</div>
+            <div class="chat-mid">
+              <div class="chat-top-line">
+                <div class="name-online-box">
+                  <span class="chat-name">${escHtml(item.user.nome)}</span>
+                  ${online ? `<span class="online-dot"></span>` : ""}
+                </div>
+                <span class="chat-time" style="${item.unread ? "color:var(--accent);font-weight:800;" : ""}">${formatHour(item.last.criadoEm)}</span>
+              </div>
+              <div class="chat-bottom-line">
+                <span class="chat-snippet">${ticks}${escHtml(txt)}</span>
+                <button class="tiny-action" onclick="openChatOptionsModal(event,'${item.handle}')">•••</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openRoomByHandle = function (handle) {
+      openRoomWithUser(usersMap[handle] || { nome: handle, username: handle, avatar: "", bio: "", lastSeen: 0 });
+    };
+
+    function refreshRoomHeader() {
+      if (!activePeer) return;
+      const fresh = usersMap[activePeer.username] || activePeer;
+      activePeer = fresh;
+      const online = isOnline(fresh);
+      document.getElementById("roomPeerName").textContent = fresh.nome;
+      document.getElementById("roomPeerOnlineDot").style.display = online ? "inline-block" : "none";
+      if (peerTypingState === "recording") {
+        document.getElementById("roomPeerSub").textContent = "🎤 a gravar áudio...";
+        document.getElementById("roomPeerSub").style.color = "var(--accent)";
+      } else if (peerTypingState === "typing") {
+        document.getElementById("roomPeerSub").textContent = "a escrever...";
+        document.getElementById("roomPeerSub").style.color = "var(--accent)";
+      } else {
+        const bioPart = fresh.bio ? ` • ${fresh.bio}` : "";
+        document.getElementById("roomPeerSub").textContent = (online ? "Online" : "@" + fresh.username) + bioPart;
+        document.getElementById("roomPeerSub").style.color = "var(--muted)";
+      }
+    }
+
+    function getTypingDocId(a, b) {
+      return [a, b].sort().join("__");
+    }
+
+    function setTypingStatus(state) {
+      if (!currentUser || !activePeer) return;
+      const ref = doc(db, "jd_typing", getTypingDocId(currentUser.username, activePeer.username));
+      setDoc(ref, { [currentUser.username]: { state, ts: Date.now() } }, { merge: true }).catch(() => {});
+    }
+
+    function watchPeerTyping(peerHandle) {
+      if (unsubTyping) { unsubTyping(); unsubTyping = null; }
+      peerTypingState = "";
+      const ref = doc(db, "jd_typing", getTypingDocId(currentUser.username, peerHandle));
+      unsubTyping = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) { peerTypingState = ""; refreshRoomHeader(); return; }
+        const info = snap.data()[peerHandle];
+        if (info && info.state && (Date.now() - Number(info.ts || 0)) < 6000) {
+          peerTypingState = info.state;
+        } else {
+          peerTypingState = "";
+        }
+        refreshRoomHeader();
+      });
+    }
+
+    function getDraftKey(peerHandle) {
+      return currentUser ? `wjd_draft_${currentUser.username}_${peerHandle}` : "";
+    }
+
+    function openRoomWithUser(peer) {
+      activePeer = peer;
+      cancelReplyOrEdit();
+      const av = document.getElementById("roomPeerAvatar");
+      av.innerHTML = peer.avatar ? `<img src="${peer.avatar}"/>` : getInitials(peer.nome);
+      const draftVal = localStorage.getItem(getDraftKey(peer.username)) || "";
+      document.getElementById("roomMsgInput").value = draftVal;
+      refreshRoomHeader();
+      document.getElementById("chatRoom").classList.add("open");
+      markPeerMsgsRead(peer.username);
+      watchPeerTyping(peer.username);
+      renderRoomMessages();
+    }
+
+    window.closeChatRoom = function () {
+      if (activePeer) {
+        const draft = document.getElementById("roomMsgInput").value;
+        if (draft) localStorage.setItem(getDraftKey(activePeer.username), draft);
+        else localStorage.removeItem(getDraftKey(activePeer.username));
+        setTypingStatus("");
+      }
+      if (unsubTyping) { unsubTyping(); unsubTyping = null; }
+      peerTypingState = "";
+      cancelReplyOrEdit();
+      activePeer = null;
+      clearComposeFile();
+      document.getElementById("chatRoom").classList.remove("open");
+    };
+
+    async function markPeerMsgsRead(peerHandle) {
+      if (!currentUser) return;
+      const unread = messagesList.filter(m => m.de === peerHandle && m.para === currentUser.username && !m.lida);
+      for (const m of unread) {
+        try { await updateDoc(doc(db, "jd_mensagens", m.id), { lida: true }); } catch (e) {}
+      }
+    }
+
+    window.onRoomMediaSelect = async function (ev, kind) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      if (f.size > 18 * 1024 * 1024) { showToast("Ficheiro demasiado grande."); return; }
+      const data = kind === "image" ? await compressImage(f, 700, 0.72) : await readFileAsDataUrl(f);
+      composedMedia = { type: kind, data };
+      document.getElementById("composeFileLabel").textContent = kind === "image" ? "📷 Foto pronta" : "🎬 Vídeo pronto";
+      document.getElementById("composeOptionsBar").classList.add("show");
+    };
+
+    window.clearComposeFile = function () {
+      composedMedia = { type: "", data: "" };
+      document.getElementById("roomPhotoInput").value = "";
+      document.getElementById("roomVideoInput").value = "";
+      document.getElementById("viewOnceCheckbox").checked = false;
+      document.getElementById("composeOptionsBar").classList.remove("show");
+    };
+
+    window.toggleVoiceNote = async function () {
+      const btn = document.getElementById("voiceRecBtn");
+      if (!isRecordingAudio) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          audioRecorder = new MediaRecorder(stream);
+          audioRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+          audioRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const url = await readFileAsDataUrl(new Blob(audioChunks, { type: "audio/webm" }));
+            composedMedia = { type: "audio", data: url };
+            document.getElementById("composeFileLabel").textContent = "🎤 Áudio gravado";
+            document.getElementById("composeOptionsBar").classList.add("show");
+          };
+          audioRecorder.start();
+          isRecordingAudio = true;
+          setTypingStatus("recording");
+          btn.textContent = "⏹️";
+          showToast("A gravar áudio...");
+        } catch (e) {
+          showToast("Microfone indisponível.");
+        }
+      } else {
+        audioRecorder?.stop();
+        setTypingStatus("");
+        isRecordingAudio = false;
+        btn.textContent = "🎤";
+      }
+    };
+
+    window.onRoomInputTyping = function () {
+      if (!activePeer || !currentUser) return;
+      const val = document.getElementById("roomMsgInput").value;
+      if (val) localStorage.setItem(getDraftKey(activePeer.username), val);
+      else localStorage.removeItem(getDraftKey(activePeer.username));
+      setTypingStatus(val.trim() ? "typing" : "");
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => setTypingStatus(""), 3500);
+    };
+
+    function getOfflineQueueKey() {
+      return currentUser ? `wjd_offline_q_${currentUser.username}` : "";
+    }
+
+    function loadOfflineQueue() {
+      if (!currentUser) return;
+      try { offlineQueue = JSON.parse(localStorage.getItem(getOfflineQueueKey()) || "[]"); } catch (e) { offlineQueue = []; }
+      updateOfflineQueueBadge();
+    }
+
+    function saveOfflineQueue() {
+      if (!currentUser) return;
+      localStorage.setItem(getOfflineQueueKey(), JSON.stringify(offlineQueue));
+      updateOfflineQueueBadge();
+    }
+
+    function updateOfflineQueueBadge() {
+      const btn = document.getElementById("offlineQueueBtn");
+      const cnt = document.getElementById("offlineQueueCount");
+      if (!btn || !cnt) return;
+      cnt.textContent = String(offlineQueue.length);
+      btn.classList.toggle("show", offlineQueue.length > 0);
+    }
+
+    window.retryOfflineQueue = async function () {
+      if (!offlineQueue.length) return;
+      const pending = [...offlineQueue];
+      offlineQueue = [];
+      let failed = [];
+      for (const item of pending) {
+        try { await addDoc(collection(db, "jd_mensagens"), item); }
+        catch (e) { failed.push(item); }
+      }
+      offlineQueue = failed;
+      saveOfflineQueue();
+      showToast(failed.length === 0 ? "Mensagens pendentes enviadas!" : `${failed.length} ainda pendentes.`);
+    };
+
+    window.sendChatMessage = async function () {
+      if (!currentUser || !activePeer) return;
+      const texto = document.getElementById("roomMsgInput").value.trim();
+      if (!texto && !composedMedia.data) return;
+
+      // Edit existing message
+      if (editingMsgId) {
+        const targetId = editingMsgId;
+        document.getElementById("roomMsgInput").value = "";
+        localStorage.removeItem(getDraftKey(activePeer.username));
+        cancelReplyOrEdit();
+        setTypingStatus("");
+        try {
+          await updateDoc(doc(db, "jd_mensagens", targetId), { texto, editada: true, editadaEm: Date.now() });
+          showToast("Mensagem editada!");
+        } catch (e) {
+          showToast("Erro ao editar mensagem.");
+        }
+        return;
+      }
+
+      const viewOnce = Boolean(composedMedia.data && document.getElementById("viewOnceCheckbox").checked);
+      const payload = {
+        de: currentUser.username,
+        para: activePeer.username,
+        texto,
+        mediaType: composedMedia.type || "",
+        mediaData: composedMedia.data || "",
+        visualizacaoUnica: viewOnce,
+        consumida: false,
+        lida: false,
+        apagadaParaTodos: false,
+        apagadaPor: [],
+        reacoes: {},
+        replyTo: replyToMsg ? { id: replyToMsg.id, de: replyToMsg.de, texto: replyToMsg.texto } : null,
+        criadoEm: Date.now()
+      };
+
+      document.getElementById("roomMsgInput").value = "";
+      localStorage.removeItem(getDraftKey(activePeer.username));
+      cancelReplyOrEdit();
+      clearComposeFile();
+      setTypingStatus("");
+
+      try {
+        await addDoc(collection(db, "jd_mensagens"), payload);
+      } catch (e) {
+        offlineQueue.push(payload);
+        saveOfflineQueue();
+        showToast("Sem rede: guardada na fila para reenviar.");
+      }
+    };
+
+    function renderRoomMessages() {
+      if (!activePeer || !currentUser) return;
+      const area = document.getElementById("roomMsgsArea");
+      const thread = messagesList
+        .filter(m =>
+          ((m.de === currentUser.username && m.para === activePeer.username) ||
+           (m.de === activePeer.username && m.para === currentUser.username)) &&
+          !(m.apagadaPor || []).includes(currentUser.username)
+        )
+        .sort((a, b) => (a.criadoEm || 0) - (b.criadoEm || 0));
+
+      const pinnedMsg = thread.find(m => m.fixada && !m.apagadaParaTodos);
+      const pinBanner = document.getElementById("pinnedBanner");
+      if (pinnedMsg && pinBanner) {
+        pinBanner.classList.add("show");
+        pinBanner.dataset.msgId = pinnedMsg.id;
+        document.getElementById("pinnedBannerText").textContent = pinnedMsg.texto || "Mídia fixada";
+      } else if (pinBanner) {
+        pinBanner.classList.remove("show");
+      }
+
+      area.innerHTML = thread.map(m => {
+        const mine = m.de === currentUser.username;
+        let bodyHtml = "";
+
+        if (m.replyTo && !m.apagadaParaTodos) {
+          const rAuthor = m.replyTo.de === currentUser.username ? "Tu" : (usersMap[m.replyTo.de]?.nome || "@" + m.replyTo.de);
+          bodyHtml += `<div class="reply-quote"><strong>${escHtml(rAuthor)}</strong>${escHtml(m.replyTo.texto || "Mídia")}</div>`;
+        }
+
+        if (m.apagadaParaTodos) {
+          bodyHtml = `<em style="color:var(--muted);">🚫 Mensagem eliminada</em>`;
+        } else if (m.visualizacaoUnica) {
+          if (m.consumida) {
+            bodyHtml = `<span style="color:var(--muted);font-style:italic;">👁️ Visualização única já aberta</span>`;
+          } else {
+            const label = m.mediaType === "image" ? "Foto única" : m.mediaType === "video" ? "Vídeo único" : "Áudio único";
+            bodyHtml = `<div class="view-once-pill" onclick="event.stopPropagation();openViewOnce('${m.id}', ${mine})">👁️ ${label} (toque para ver)</div>`;
+          }
+        } else {
+          if (m.mediaType === "image" && m.mediaData) bodyHtml += `<img src="${m.mediaData}" class="bubble-img" />`;
+          if (m.mediaType === "video" && m.mediaData) bodyHtml += `<video src="${m.mediaData}" class="bubble-video" controls onclick="event.stopPropagation()"></video>`;
+          if (m.mediaType === "audio" && m.mediaData) bodyHtml += `<audio src="${m.mediaData}" class="bubble-audio" controls onclick="event.stopPropagation()"></audio>`;
+          if (m.texto) bodyHtml += `<div>${escHtml(m.texto)}</div>`;
+        }
+
+        // Reactions summary
+        let reactHtml = "";
+        const reacoes = m.reacoes || {};
+        const counts = {};
+        Object.entries(reacoes).forEach(([u, emoji]) => {
+          if (!emoji) return;
+          if (!counts[emoji]) counts[emoji] = { n: 0, mine: false };
+          counts[emoji].n++;
+          if (u === currentUser.username) counts[emoji].mine = true;
+        });
+        const entries = Object.entries(counts);
+        if (entries.length > 0 && !m.apagadaParaTodos) {
+          reactHtml = `<div class="reactions-row">` + entries.map(([emoji, info]) =>
+            `<span class="reaction-chip ${info.mine ? "mine" : ""}" onclick="event.stopPropagation();toggleMsgReaction('${m.id}','${emoji}')">${emoji} ${info.n}</span>`
+          ).join("") + `</div>`;
+        }
+
+        const editedTag = m.editada ? `<span style="font-style:italic;opacity:0.75;">editada</span>` : "";
+        const pinTag = m.fixada ? `<span>📌</span>` : "";
+        const ticks = mine ? `<span class="ticks ${m.lida ? "seen" : ""}">✓✓</span>` : "";
+        return `
+          <div id="msg-${m.id}" class="bubble ${mine ? "mine" : "theirs"}" onclick="openDeleteMsgModal('${m.id}', ${mine})">
+            ${bodyHtml}
+            ${reactHtml}
+            <div class="bubble-meta">${pinTag}${editedTag}<span>${formatHour(m.criadoEm)}</span>${ticks}</div>
+          </div>
+        `;
+      }).join("");
+      requestAnimationFrame(() => { requestAnimationFrame(() => { area.scrollTop = area.scrollHeight; }); });
+    }
+
+    window.openViewOnce = function (msgId, isMine) {
+      const m = messagesList.find(x => x.id === msgId);
+      if (!m || m.consumida) { showToast("Já foi visualizado."); return; }
+      const stage = document.getElementById("viewOnceStage");
+      const mark = escHtml(`@${currentUser?.username || "elites"} • ${formatHour(Date.now())}`);
+      const wm = `<div class="vo-watermark">` + `<span>${mark}</span>`.repeat(12) + `</div>`;
+      if (m.mediaType === "image") stage.innerHTML = `<img src="${m.mediaData}" draggable="false" style="max-width:100%;max-height:76vh;border-radius:14px;pointer-events:none;" />` + wm;
+      else if (m.mediaType === "video") stage.innerHTML = `<video src="${m.mediaData}" controls controlsList="nodownload noplaybackrate" disablePictureInPicture autoplay playsinline style="max-width:100%;max-height:76vh;border-radius:14px;"></video>` + wm;
+      else stage.innerHTML = `<audio src="${m.mediaData}" controls autoplay></audio>`;
+
+      stage.classList.remove("privacy-blur");
+      document.getElementById("viewOnceModal").dataset.msgId = msgId;
+      document.getElementById("viewOnceModal").dataset.isMine = String(isMine);
+      document.getElementById("viewOnceModal").classList.add("open");
+    };
+
+    // View-once privacy blur on focus loss or screenshot shortcuts
+    window.addEventListener("blur", () => {
+      document.getElementById("viewOnceStage")?.classList.add("privacy-blur");
+    });
+    window.addEventListener("focus", () => {
+      document.getElementById("viewOnceStage")?.classList.remove("privacy-blur");
+    });
+    document.addEventListener("visibilitychange", () => {
+      const stage = document.getElementById("viewOnceStage");
+      if (!stage) return;
+      if (document.hidden) stage.classList.add("privacy-blur");
+      else stage.classList.remove("privacy-blur");
+    });
+    window.addEventListener("keydown", (e) => {
+      const voOpen = document.getElementById("viewOnceModal")?.classList.contains("open");
+      if (!voOpen) return;
+      if (e.key === "PrintScreen" || (e.ctrlKey && (e.key === "p" || e.key === "P" || e.key === "s" || e.key === "S")) || (e.metaKey && e.shiftKey)) {
+        e.preventDefault();
+        document.getElementById("viewOnceStage")?.classList.add("privacy-blur");
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("").catch(() => {});
+        showToast("Captura de ecrã bloqueada na visualização única!");
+      }
+    });
+
+    window.closeViewOnceModal = async function () {
+      const modal = document.getElementById("viewOnceModal");
+      const msgId = modal.dataset.msgId;
+      modal.classList.remove("open");
+      document.getElementById("viewOnceStage").innerHTML = "";
+      if (msgId) {
+        try { await updateDoc(doc(db, "jd_mensagens", msgId), { consumida: true, mediaData: "" }); } catch (e) {}
+      }
+    };
+
+    window.openDeleteMsgModal = function (id, mine) {
+      deleteTargetId = id;
+      const m = messagesList.find(x => x.id === id);
+      const canEdit = Boolean(mine && m && m.texto && !m.apagadaParaTodos && (Date.now() - Number(m.criadoEm || 0)) < 15 * 60 * 1000);
+      document.getElementById("delForEveryoneBtn").style.display = mine ? "block" : "none";
+      const editBtn = document.getElementById("editMsgBtn");
+      if (editBtn) editBtn.style.display = canEdit ? "block" : "none";
+      document.getElementById("deleteMsgModal").classList.add("open");
+    };
+
+    window.toggleMsgReaction = async function (msgId, emoji) {
+      if (!currentUser) return;
+      const m = messagesList.find(x => x.id === msgId);
+      if (!m) return;
+      const reacoes = { ...(m.reacoes || {}) };
+      if (reacoes[currentUser.username] === emoji) delete reacoes[currentUser.username];
+      else reacoes[currentUser.username] = emoji;
+      try { await updateDoc(doc(db, "jd_mensagens", msgId), { reacoes }); } catch (e) {}
+    };
+
+    window.reactToSelectedMsg = function (emoji) {
+      closeModal("deleteMsgModal");
+      if (deleteTargetId) toggleMsgReaction(deleteTargetId, emoji);
+    };
+
+    window.startReplyToSelectedMsg = function () {
+      const m = messagesList.find(x => x.id === deleteTargetId);
+      closeModal("deleteMsgModal");
+      if (!m) return;
+      editingMsgId = null;
+      replyToMsg = { id: m.id, de: m.de, texto: m.texto || (m.mediaType ? "📎 Mídia" : "") };
+      document.getElementById("replyPreviewAuthor").textContent = "A responder a " + (m.de === currentUser.username ? "ti" : (usersMap[m.de]?.nome || "@" + m.de));
+      document.getElementById("replyPreviewSnippet").textContent = replyToMsg.texto;
+      document.getElementById("replyPreviewBar").classList.add("show");
+      document.getElementById("roomMsgInput").focus();
+    };
+
+    window.startEditSelectedMsg = function () {
+      const m = messagesList.find(x => x.id === deleteTargetId);
+      closeModal("deleteMsgModal");
+      if (!m || !m.texto) return;
+      replyToMsg = null;
+      editingMsgId = m.id;
+      document.getElementById("replyPreviewAuthor").textContent = "✏️ A editar mensagem";
+      document.getElementById("replyPreviewSnippet").textContent = m.texto;
+      document.getElementById("replyPreviewBar").classList.add("show");
+      const inp = document.getElementById("roomMsgInput");
+      inp.value = m.texto;
+      inp.focus();
+    };
+
+    window.cancelReplyOrEdit = function () {
+      replyToMsg = null;
+      editingMsgId = null;
+      const bar = document.getElementById("replyPreviewBar");
+      if (bar) bar.classList.remove("show");
+    };
+
+    window.pinSelectedMsg = async function () {
+      const m = messagesList.find(x => x.id === deleteTargetId);
+      closeModal("deleteMsgModal");
+      if (!m) return;
+      try {
+        await updateDoc(doc(db, "jd_mensagens", m.id), { fixada: !m.fixada });
+        showToast(m.fixada ? "Mensagem desafixada." : "Mensagem fixada no topo!");
+      } catch (e) {}
+    };
+
+    window.unpinCurrentChatMsg = async function () {
+      const id = document.getElementById("pinnedBanner")?.dataset?.msgId;
+      if (!id) return;
+      try { await updateDoc(doc(db, "jd_mensagens", id), { fixada: false }); } catch (e) {}
+    };
+
+    window.scrollToPinnedMsg = function () {
+      const id = document.getElementById("pinnedBanner")?.dataset?.msgId;
+      const el = id ? document.getElementById("msg-" + id) : null;
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    window.runDeleteMsg = async function (mode) {
+      const m = messagesList.find(x => x.id === deleteTargetId);
+      closeModal("deleteMsgModal");
+      if (!m || !currentUser) return;
+      if (mode === "everyone" && m.de === currentUser.username) {
+        await updateDoc(doc(db, "jd_mensagens", m.id), { apagadaParaTodos: true, texto: "", mediaData: "" });
+      } else {
+        const next = Array.from(new Set([...(m.apagadaPor || []), currentUser.username]));
+        await updateDoc(doc(db, "jd_mensagens", m.id), { apagadaPor: next });
+      }
+    };
+
+    function initRtc(kind) {
+      rtcPeer = new RTCPeerConnection(RTC_CONF);
+      rtcPeer.ontrack = (ev) => {
+        if (ev.streams && ev.streams[0]) {
+          const rv = document.getElementById("remoteCallVideo");
+          rv.srcObject = ev.streams[0];
+          rv.play().catch(() => {});
+          if (kind === "video") {
+            rv.style.display = "block";
+            document.getElementById("callAvatarCenter").style.display = "none";
+          }
+        }
+      };
+      rtcPeer.onicecandidate = async (ev) => {
+        if (ev.candidate && activeCallId) {
+          const snap = await getDoc(doc(db, "jd_sinais_chamada", activeCallId));
+          if (snap.exists()) {
+            const d = snap.data();
+            const key = d.de === currentUser.username ? "candidatesCaller" : "candidatesCallee";
+            await updateDoc(doc(db, "jd_sinais_chamada", activeCallId), {
+              [key]: [...(d[key] || []), ev.candidate.toJSON()]
+            });
+          }
+        }
+      };
+    }
+
+    async function startMediaTracks(kind) {
+      const constraints = kind === "video"
+        ? { audio: { echoCancellation: true, noiseSuppression: true }, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } }
+        : { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false };
+
+      rtcLocalStream = await navigator.mediaDevices.getUserMedia(constraints);
+      rtcLocalStream.getTracks().forEach(t => rtcPeer.addTrack(t, rtcLocalStream));
+      if (kind === "video") {
+        const lv = document.getElementById("localCallVideo");
+        lv.srcObject = rtcLocalStream;
+        lv.play().catch(() => {});
+        lv.style.display = "block";
+      }
+    }
+
+    function showCallScreen(peer, kind, incoming) {
+      document.getElementById("callTypeLabel").textContent = kind === "video" ? "CHAMADA DE VÍDEO" : "CHAMADA DE VOZ";
+      document.getElementById("callPeerTitle").textContent = peer.nome || peer.username;
+      document.getElementById("callPeerHandle").textContent = "@" + peer.username;
+      document.getElementById("callStatusText").textContent = incoming ? "A chamar..." : "A ligar...";
+      document.getElementById("remoteCallVideo").style.display = "none";
+      document.getElementById("localCallVideo").style.display = "none";
+      document.getElementById("callAvatarCenter").style.display = "block";
+      const av = document.getElementById("callPeerAvatar");
+      av.innerHTML = peer.avatar ? `<img src="${peer.avatar}"/>` : getInitials(peer.nome);
+      document.getElementById("callActiveControls").style.display = incoming ? "none" : "flex";
+      document.getElementById("callIncomingControls").style.display = incoming ? "flex" : "none";
+      document.getElementById("callOverlay").classList.add("open");
+    }
+
+    window.startCall = async function (kind, overrideHandle = null) {
+      const targetHandle = overrideHandle || activePeer?.username;
+      if (!targetHandle || !currentUser) return;
+      const peer = usersMap[targetHandle] || { nome: targetHandle, username: targetHandle, avatar: "" };
+
+      try {
+        initRtc(kind);
+        await startMediaTracks(kind);
+        showCallScreen(peer, kind, false);
+
+        const offer = await rtcPeer.createOffer();
+        await rtcPeer.setLocalDescription(offer);
+
+        const ref = await addDoc(collection(db, "jd_sinais_chamada"), {
+          de: currentUser.username,
+          deNome: currentUser.nome,
+          deAvatar: currentUser.avatar || "",
+          para: peer.username,
+          tipo: kind,
+          estado: "calling",
+          offer: { type: offer.type, sdp: offer.sdp },
+          answer: null,
+          candidatesCaller: [],
+          candidatesCallee: [],
+          criadoEm: Date.now()
+        });
+        activeCallId = ref.id;
+
+        await addDoc(collection(db, "jd_chamadas"), {
+          de: currentUser.username, para: peer.username, tipo: kind, criadoEm: Date.now()
+        });
+
+        let gotAnswer = false;
+        let iceIdx = 0;
+        unsubCallDoc = onSnapshot(doc(db, "jd_sinais_chamada", activeCallId), async (snap) => {
+          if (!snap.exists()) return;
+          const d = snap.data();
+          if (d.estado === "ended" || d.estado === "rejected") {
+            teardownCall();
+            showToast(d.estado === "rejected" ? "Chamada recusada." : "Chamada encerrada.");
+            return;
+          }
+          if (d.answer && !gotAnswer && rtcPeer.signalingState !== "stable") {
+            gotAnswer = true;
+            await rtcPeer.setRemoteDescription(new RTCSessionDescription(d.answer));
+            runCallTimer();
+          }
+          const ices = d.candidatesCallee || [];
+          while (iceIdx < ices.length && rtcPeer.remoteDescription) {
+            try { await rtcPeer.addIceCandidate(new RTCIceCandidate(ices[iceIdx])); } catch (e) {}
+            iceIdx++;
+          }
+        });
+      } catch (e) {
+        console.error(e);
+        teardownCall();
+        showToast("Falha ao abrir câmara ou microfone.");
+      }
+    };
+
+    window.answerIncomingCall = async function () {
+      if (!activeCallId) return;
+      const snap = await getDoc(doc(db, "jd_sinais_chamada", activeCallId));
+      if (!snap.exists()) return;
+      const d = snap.data();
+
+      try {
+        initRtc(d.tipo);
+        await startMediaTracks(d.tipo);
+        document.getElementById("callIncomingControls").style.display = "none";
+        document.getElementById("callActiveControls").style.display = "flex";
+        document.getElementById("callStatusText").textContent = "A ligar...";
+
+        await rtcPeer.setRemoteDescription(new RTCSessionDescription(d.offer));
+        const answer = await rtcPeer.createAnswer();
+        await rtcPeer.setLocalDescription(answer);
+        await updateDoc(doc(db, "jd_sinais_chamada", activeCallId), {
+          answer: { type: answer.type, sdp: answer.sdp },
+          estado: "connected"
+        });
+        runCallTimer();
+
+        let iceIdx = 0;
+        unsubCallDoc = onSnapshot(doc(db, "jd_sinais_chamada", activeCallId), async (s2) => {
+          if (!s2.exists()) return;
+          const d2 = s2.data();
+          if (d2.estado === "ended") { teardownCall(); showToast("Chamada encerrada."); return; }
+          const ices = d2.candidatesCaller || [];
+          while (iceIdx < ices.length && rtcPeer.remoteDescription) {
+            try { await rtcPeer.addIceCandidate(new RTCIceCandidate(ices[iceIdx])); } catch (e) {}
+            iceIdx++;
+          }
+        });
+      } catch (e) {
+        console.error(e);
+        teardownCall();
+        showToast("Não foi possível atender.");
+      }
+    };
+
+    window.rejectIncomingCall = async function () {
+      if (activeCallId) {
+        try { await updateDoc(doc(db, "jd_sinais_chamada", activeCallId), { estado: "rejected" }); } catch (e) {}
+      }
+      teardownCall();
+    };
+
+    window.endCall = async function () {
+      if (activeCallId) {
+        try { await updateDoc(doc(db, "jd_sinais_chamada", activeCallId), { estado: "ended" }); } catch (e) {}
+      }
+      teardownCall();
+    };
+
+    window.toggleCallMute = function () {
+      if (!rtcLocalStream) return;
+      isMuted = !isMuted;
+      rtcLocalStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+      document.getElementById("callMuteBtn").textContent = isMuted ? "🔇" : "🎤";
+    };
+
+    function runCallTimer() {
+      let s = 0;
+      clearInterval(callSecondsTimer);
+      callSecondsTimer = setInterval(() => {
+        s++;
+        document.getElementById("callStatusText").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }, 1000);
+    }
+
+    function teardownCall() {
+      clearInterval(callSecondsTimer);
+      if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; }
+      if (rtcLocalStream) { rtcLocalStream.getTracks().forEach(t => t.stop()); rtcLocalStream = null; }
+      if (rtcPeer) { rtcPeer.close(); rtcPeer = null; }
+      activeCallId = null;
+      isMuted = false;
+      document.getElementById("callOverlay").classList.remove("open");
+    }
+
+    function watchIncomingCalls() {
+      if (unsubIncoming) unsubIncoming();
+      unsubIncoming = onSnapshot(
+        query(collection(db, "jd_sinais_chamada"), where("para", "==", currentUser.username)),
+        (snap) => {
+          snap.docChanges().forEach(ch => {
+            if (ch.type === "added") {
+              const d = ch.doc.data();
+              if (d.estado === "calling" && !activeCallId) {
+                activeCallId = ch.doc.id;
+                triggerAlert("ElitesAPP • Chamada", `${d.deNome || "@" + d.de} está a ligar...`);
+                showCallScreen({ nome: d.deNome || d.de, username: d.de, avatar: d.deAvatar || "" }, d.tipo || "audio", true);
+              }
+            }
+          });
+        }
+      );
+    }
+
+    window.openStoryModal = function () {
+      storyImgData = "";
+      document.getElementById("storyTextInput").value = "";
+      const fileEl = document.getElementById("storyFileInput");
+      if (fileEl) fileEl.value = "";
+      document.getElementById("storyModal").classList.add("open");
+    };
+
+    window.onStoryFileChange = async function (ev) {
+      const f = ev.target.files?.[0];
+      if (f) storyImgData = await compressImage(f, 700, 0.72);
+    };
+
+    window.publishStory = async function () {
+      if (!currentUser) return;
+      const texto = document.getElementById("storyTextInput").value.trim();
+      if (!texto && !storyImgData) { showToast("Escreva algo ou escolha uma foto."); return; }
+      const now = Date.now();
+      await addDoc(collection(db, "jd_stories"), {
+        autor: currentUser.username,
+        nomeAutor: currentUser.nome,
+        texto,
+        imagem: storyImgData || "",
+        criadoEm: now,
+        expiresAt: now + STORY_TTL_MS
+      });
+      closeModal("storyModal");
+      showToast("Status publicado (apaga após 24h)!");
+    };
+
+    window.viewStoryItem = function (id) {
+      const s = storiesList.find(x => x.id === id);
+      if (!s || isStoryExpired(s)) {
+        pruneExpiredStories();
+        showToast("Este status já expirou após 24h.");
+        return;
+      }
+      document.getElementById("storyAuthorHeading").textContent = `${s.nomeAutor || s.autor} (@${s.autor})`;
+      document.getElementById("storyRemainingMeta").textContent = `Publicado às ${formatHour(s.criadoEm)} • ${formatRemainingHours(s)}`;
+      const img = document.getElementById("storyDetailImg");
+      if (s.imagem) { img.src = s.imagem; img.style.display = "block"; } else { img.style.display = "none"; }
+      document.getElementById("storyDetailText").textContent = s.texto || "";
+      document.getElementById("viewStoryModal").classList.add("open");
+    };
+
+    function renderStories() {
+      const box = document.getElementById("storiesContainer");
+      const av = document.getElementById("myStoryAvatar");
+      av.innerHTML = currentUser?.avatar ? `<img src="${currentUser.avatar}"/>` : "+";
+      const activeStories = storiesList.filter(s => !isStoryExpired(s));
+      if (activeStories.length === 0) {
+        box.innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted);">Sem atualizações ativas (expiram após 24h).</div>`;
+        return;
+      }
+      box.innerHTML = activeStories.map(s => {
+        const u = usersMap[s.autor] || { nome: s.nomeAutor || s.autor, username: s.autor, avatar: "", lastSeen: 0 };
+        return `
+          <div class="chat-row" onclick="viewStoryItem('${s.id}')">
+            <div class="avatar-circle story-ring">${u.avatar ? `<img src="${u.avatar}"/>` : getInitials(u.nome)}</div>
+            <div class="chat-mid">
+              <div class="chat-top-line">
+                <div class="name-online-box">
+                  <span class="chat-name">${escHtml(u.nome)}</span>
+                  ${isOnline(u) ? `<span class="online-dot"></span>` : ""}
+                </div>
+                <span class="chat-time">${formatHour(s.criadoEm)}</span>
+              </div>
+              <div class="chat-snippet">${escHtml(s.texto || "📷 Foto")} • ${formatRemainingHours(s)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCalls() {
+      if (!currentUser) return;
+      const box = document.getElementById("callsContainer");
+      const mine = callsList.filter(c => c.de === currentUser.username || c.para === currentUser.username);
+      if (mine.length === 0) {
+        box.innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted);">Sem chamadas recentes.</div>`;
+        return;
+      }
+      box.innerHTML = mine.map(c => {
+        const other = c.de === currentUser.username ? c.para : c.de;
+        const u = usersMap[other] || { nome: other, username: other, avatar: "", lastSeen: 0 };
+        return `
+          <div class="chat-row">
+            <div class="avatar-circle">${u.avatar ? `<img src="${u.avatar}"/>` : getInitials(u.nome)}</div>
+            <div class="chat-mid">
+              <div class="name-online-box">
+                <span class="chat-name">${escHtml(u.nome)}</span>
+                ${isOnline(u) ? `<span class="online-dot"></span>` : ""}
+              </div>
+              <div class="chat-snippet">${c.tipo === "video" ? "📹 Vídeo" : "📞 Voz"} • ${formatHour(c.criadoEm)}</div>
+            </div>
+            <button class="glass-icon-btn" onclick="startCall('audio','${other}')">📞</button>
+            <button class="glass-icon-btn" onclick="startCall('video','${other}')">📹</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncAdmUi() {
+      const btn = document.getElementById("admHeaderBtn");
+      btn.classList.toggle("active", isAdm);
+      btn.textContent = isAdm ? "🔓 ADM" : "🔒 ADM";
+      document.getElementById("fabNoticeBtn").classList.toggle("show", isAdm && currentTab === "notices");
+    }
+
+    window.onAdmClick = function () {
+      if (isAdm) { switchTab("notices"); renderNoticesTab(); }
+      else { document.getElementById("admPinInput").value = ""; document.getElementById("admPinModal").classList.add("open"); }
+    };
+
+    window.checkAdmPin = function () {
+      if (document.getElementById("admPinInput").value.trim() === ADM_PIN) {
+        isAdm = true;
+        sessionStorage.setItem("wjd_adm", "true");
+        closeModal("admPinModal");
+        syncAdmUi();
+        switchTab("notices");
+        renderNoticesTab();
+        showToast("Modo ADM ativado!");
+      } else {
+        showToast("PIN incorreto.");
+      }
+    };
+
+    window.openNoticeModal = function () {
+      noticeImgData = "";
+      document.getElementById("noticeTitleInput").value = "";
+      document.getElementById("noticeBodyInput").value = "";
+      document.getElementById("noticeModal").classList.add("open");
+    };
+
+    window.onNoticeFileChange = async function (ev) {
+      const f = ev.target.files?.[0];
+      if (f) noticeImgData = await compressImage(f, 750, 0.72);
+    };
+
+    window.deleteNoticeItem = async function (id) {
+      if (!isAdm || !id) return;
+      try {
+        await deleteDoc(doc(db, "jd_comunicados", id));
+        showToast("Comunicado apagado.");
+      } catch (e) {
+        showToast("Erro ao apagar comunicado.");
+      }
+    };
+
+    window.publishNotice = async function () {
+      if (!isAdm) return;
+      const titulo = document.getElementById("noticeTitleInput").value.trim();
+      const texto = document.getElementById("noticeBodyInput").value.trim();
+      if (!titulo || !texto) { showToast("Preencha título e mensagem."); return; }
+      await addDoc(collection(db, "jd_comunicados"), {
+        titulo, texto, imagem: noticeImgData || "", autor: currentUser.username, criadoEm: Date.now()
+      });
+      closeModal("noticeModal");
+      showToast("Comunicado publicado!");
+    };
+
+    const UPDATE_REMIND_MS = 5 * 60 * 1000;
+    let updateRemindTimer = null;
+
+    window.approveCloudUpdatePrompt = async function () {
+      if (!isAdm) return;
+      const url = (document.getElementById("admUpdateUrlInput")?.value || "").trim();
+      const customTitle = (document.getElementById("admUpdateVersionInput")?.value || "").trim();
+      if (!url || (!url.startsWith("https://") && !url.startsWith("http://"))) {
+        showToast("Cola um link válido (https://...) da nova versão.");
+        return;
+      }
+      const releaseId = "upd-" + Date.now();
+      await setDoc(doc(db, "jd_config", "atualizacao_app"), {
+        ativo: true,
+        id: releaseId,
+        titulo: customTitle || "Nova versão do ElitesAPP disponível",
+        descricao: "Toque em Atualizar para abrir a versão mais recente ou Mais tarde.",
+        url,
+        atualizadoEm: Date.now()
+      });
+      localStorage.removeItem(DISMISSED_UPD_KEY);
+      showToast("Nova versão publicada! Os utilizadores serão avisados de 5 em 5 min.");
+    };
+
+    window.disableCloudUpdatePrompt = async function () {
+      if (!isAdm) return;
+      clearTimeout(updateRemindTimer);
+      await setDoc(doc(db, "jd_config", "atualizacao_app"), { ativo: false }, { merge: true });
+      showToast("Aviso de atualização desativado.");
+    };
+
+    function scheduleNextUpdateReminder() {
+      clearTimeout(updateRemindTimer);
+      const raw = localStorage.getItem(DISMISSED_UPD_KEY);
+      let waitMs = UPDATE_REMIND_MS;
+      if (raw && cloudUpdateInfo?.id) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed.id === cloudUpdateInfo.id && typeof parsed.nextAt === "number") {
+            waitMs = Math.max(1000, parsed.nextAt - Date.now());
+          }
+        } catch (e) {}
+      }
+      updateRemindTimer = setTimeout(() => {
+        if (cloudUpdateInfo?.ativo) {
+          showUpdateBannerNow(cloudUpdateInfo);
+        }
+      }, waitMs);
+    }
+
+    function showUpdateBannerNow(d) {
+      document.getElementById("updateTitleText").textContent = d.titulo || "Nova versão do ElitesAPP";
+      document.getElementById("updateDescText").textContent = d.descricao || "Atualização disponível.";
+      document.getElementById("updateBanner").classList.add("show");
+    }
+
+    function handleCloudUpdateDoc(d) {
+      if (!d || !d.ativo || !d.id) {
+        clearTimeout(updateRemindTimer);
+        document.getElementById("updateBanner").classList.remove("show");
+        return;
+      }
+      cloudUpdateInfo = d;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(DISMISSED_UPD_KEY) || "null");
+        if (parsed && parsed.id === d.id && typeof parsed.nextAt === "number" && Date.now() < parsed.nextAt) {
+          document.getElementById("updateBanner").classList.remove("show");
+          scheduleNextUpdateReminder();
+          return;
+        }
+      } catch (e) {}
+      showUpdateBannerNow(d);
+    }
+
+    window.dismissUpdateBanner = function () {
+      if (cloudUpdateInfo?.id) {
+        localStorage.setItem(DISMISSED_UPD_KEY, JSON.stringify({
+          id: cloudUpdateInfo.id,
+          nextAt: Date.now() + UPDATE_REMIND_MS
+        }));
+        scheduleNextUpdateReminder();
+      }
+      document.getElementById("updateBanner").classList.remove("show");
+      showToast("Vamos lembrar-te novamente dentro de 5 minutos.");
+    };
+
+    window.applyCloudUpdate = function () {
+      clearTimeout(updateRemindTimer);
+      localStorage.removeItem(DISMISSED_UPD_KEY);
+      if (cloudUpdateInfo?.url && (cloudUpdateInfo.url.startsWith("https://") || cloudUpdateInfo.url.startsWith("http://"))) {
+        const sep = cloudUpdateInfo.url.includes("?") ? "&" : "?";
+        window.location.href = cloudUpdateInfo.url + sep + "v=" + Date.now();
+      } else {
+        window.location.reload(true);
+      }
+    };
+
+    function renderNoticesTab() {
+      const box = document.getElementById("noticesContainer");
+      let html = "";
+
+      if (isAdm) {
+        const users = Object.values(usersMap).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+        html += `
+          <div class="glass-card" style="max-width:100%;margin-bottom:12px;">
+            <div style="font-size:14.5px;font-weight:800;margin-bottom:8px;">🚀 Atualização na Nuvem (${APP_VERSION_TAG})</div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Cola o link direto da nova versão abaixo. O aviso aparece de <strong>5 em 5 min</strong> até o utilizador clicar em <strong>Atualizar</strong> ou <strong>Mais tarde</strong>.</p>
+            <div class="form-group">
+              <label>Versão / Título (ex: v6.0)</label>
+              <input type="text" id="admUpdateVersionInput" class="form-control" placeholder="Ex: v6.0 — Novidades e melhorias" value="${escHtml(cloudUpdateInfo?.titulo || '')}" />
+            </div>
+            <div class="form-group">
+              <label>Link direto da nova versão *</label>
+              <input type="url" id="admUpdateUrlInput" class="form-control" placeholder="https://..." value="${escHtml(cloudUpdateInfo?.url || '')}" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-pill-accent" onclick="approveCloudUpdatePrompt()">✅ Publicar e avisar utilizadores</button>
+              <button class="btn-pill-ghost" onclick="disableCloudUpdatePrompt()">Desativar aviso</button>
+            </div>
+          </div>
+
+          <div class="glass-card" style="max-width:100%;margin-bottom:12px;">
+            <div style="font-size:14.5px;font-weight:800;margin-bottom:8px;">🛡️ Contas Criadas (${users.length})</div>
+            ${users.map(u => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.07);">
+                <div>
+                  <div class="name-online-box">
+                    <strong>${escHtml(u.nome)}</strong>
+                    ${isOnline(u) ? `<span class="online-dot"></span>` : ""}
+                  </div>
+                  <div style="font-size:11.5px;color:var(--muted);">@${escHtml(u.username)} • ${escHtml(u.email || "")}</div>
+                </div>
+                <span style="font-size:11px;color:var(--accent);font-weight:700;">${isOnline(u) ? "Online" : "Offline"}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (noticesList.length === 0) {
+        html += `<div style="padding:24px;text-align:center;color:var(--muted);">Nenhum comunicado oficial.</div>`;
+      } else {
+        html += noticesList.map(n => `
+          <article class="glass-card" style="max-width:100%;margin-bottom:10px;">
+            <div style="font-size:15px;font-weight:800;">📢 ${escHtml(n.titulo)}</div>
+            <p style="font-size:13.5px;margin-top:5px;line-height:1.45;">${escHtml(n.texto)}</p>
+            ${n.imagem ? `<img src="${n.imagem}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px;" />` : ""}
+            <div style="margin-top:8px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;">
+              <span>ADM @${escHtml(n.autor)} • ${formatHour(n.criadoEm)}</span>
+              ${isAdm ? `<button class="tiny-action" style="color:#f87171;" onclick="deleteNoticeItem('${n.id}')">Apagar</button>` : ""}
+            </div>
+          </article>
+        `).join("");
+      }
+
+      box.innerHTML = html;
+    }
+
+    function attachRealtimeStreams() {
+      syncAdmUi();
+      watchIncomingCalls();
+
+      onSnapshot(doc(db, "jd_config", "atualizacao_app"), (snap) => {
+        if (snap.exists()) handleCloudUpdateDoc(snap.data());
+      });
+
+      onSnapshot(collection(db, "jd_usuarios"), (snap) => {
+        usersMap = {};
+        snap.forEach(d => {
+          const data = d.data();
+          if (data.username) usersMap[data.username] = data;
+          if (currentUser && data.username === currentUser.username) currentUser = data;
+        });
+        refreshRoomHeader();
+        renderChats();
+        renderStories();
+        renderCalls();
+        if (currentTab === "notices" && isAdm) renderNoticesTab();
+        if (currentTab === "me") syncMeTabUi();
+      });
+
+      let outDocs = [], inDocs = [];
+      const mergeMsgs = () => {
+        const map = {};
+        [...outDocs, ...inDocs].forEach(m => { map[m.id] = m; });
+        messagesList = Object.values(map);
+
+        if (initialMsgsLoaded && currentUser) {
+          inDocs.forEach(m => {
+            if (!alertedMsgIds.has(m.id) && m.para === currentUser.username && !m.lida && !(m.apagadaPor || []).includes(currentUser.username)) {
+              const sender = usersMap[m.de]?.nome || ("@" + m.de);
+              const preview = m.visualizacaoUnica ? "👁️ Visualização única" : (m.texto || (m.mediaType === "image" ? "📷 Foto" : m.mediaType === "video" ? "🎬 Vídeo" : m.mediaType === "audio" ? "🎤 Áudio" : "Nova mensagem"));
+              if (currentTab !== "chats" || activePeer?.username !== m.de) {
+                setExclamationPip(true);
+              }
+              triggerAlert(`ElitesAPP • ${sender}`, preview);
+            }
+          });
+        }
+
+        alertedMsgIds = new Set(messagesList.map(m => m.id));
+        initialMsgsLoaded = true;
+
+        if (activePeer) markPeerMsgsRead(activePeer.username);
+        renderChats();
+        renderRoomMessages();
+      };
+
+      onSnapshot(query(collection(db, "jd_mensagens"), where("de", "==", currentUser.username)), (snap) => {
+        outDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        mergeMsgs();
+      });
+
+      onSnapshot(query(collection(db, "jd_mensagens"), where("para", "==", currentUser.username)), (snap) => {
+        inDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        mergeMsgs();
+      });
+
+      onSnapshot(collection(db, "jd_stories"), (snap) => {
+        const rawStories = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+        const expired = rawStories.filter(isStoryExpired);
+        storiesList = rawStories.filter(s => !isStoryExpired(s));
+        expired.forEach(s => {
+          if (s.id) deleteDoc(doc(db, "jd_stories", s.id)).catch(() => {});
+        });
+        renderChats();
+        renderStories();
+      });
+
+      onSnapshot(collection(db, "jd_chamadas"), (snap) => {
+        callsList = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+        renderCalls();
+      });
+
+      onSnapshot(collection(db, "jd_comunicados"), (snap) => {
+        noticesList = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+        renderNoticesTab();
+      });
+    }
+
+window.openQrInviteModal = function () {
+      if (!currentUser) return;
+      const tag = "@" + currentUser.username;
+      document.getElementById("qrCardHandle").textContent = tag;
+      document.getElementById("myQrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(tag);
+      document.getElementById("qrInviteModal").classList.add("open");
+    };
+
+    function getLocalWallet() {
+      if (!currentUser) return { balance: 100, txs: [] };
+      const k = "wjd_wallet_" + currentUser.username;
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const init = { balance: 100, txs: [{ label: "Bónus de boas-vindas", delta: 100, ts: Date.now() }] };
+      localStorage.setItem(k, JSON.stringify(init));
+      return init;
+    }
+
+    function saveLocalWallet(w) {
+      if (!currentUser) return;
+      localStorage.setItem("wjd_wallet_" + currentUser.username, JSON.stringify(w));
+      const wPts = document.getElementById("meWalletPtsLabel");
+      if (wPts) wPts.textContent = String(w.balance);
+    }
+
+    window.openWalletModal = function () {
+      if (!currentUser) return;
+      renderWalletModal();
+      document.getElementById("walletModal").classList.add("open");
+    };
+
+    function renderWalletModal() {
+      const w = getLocalWallet();
+      document.getElementById("walletBalanceVal").textContent = String(w.balance);
+      const list = document.getElementById("walletTxList");
+      if (!w.txs.length) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:12px;padding:8px 0;">Sem movimentos ainda.</div>`;
+        return;
+      }
+      list.innerHTML = w.txs.slice(0, 15).map(t => `
+        <div class="tx-row">
+          <div>
+            <div style="font-weight:700;">${escHtml(t.label)}</div>
+            <div style="font-size:10.5px;color:var(--muted);">${formatHour(t.ts)}</div>
+          </div>
+          <strong style="color:${t.delta >= 0 ? "var(--accent)" : "#f87171"};">${t.delta >= 0 ? "+" : ""}${t.delta} pts</strong>
+        </div>
+      `).join("");
+    }
+
+    window.sendWalletPoints = function () {
+      const to = document.getElementById("walletToInput").value.trim().toLowerCase().replace(/^@/, "");
+      const amt = Math.floor(Number(document.getElementById("walletAmountInput").value));
+      if (!to || !amt || amt <= 0) { showToast("Indica o @ e uma quantidade válida."); return; }
+      const w = getLocalWallet();
+      if (amt > w.balance) { showToast("Saldo insuficiente."); return; }
+      w.balance -= amt;
+      w.txs.unshift({ label: `Envio para @${to}`, delta: -amt, ts: Date.now() });
+      saveLocalWallet(w);
+      document.getElementById("walletToInput").value = "";
+      document.getElementById("walletAmountInput").value = "";
+      renderWalletModal();
+      showToast(`Enviaste ${amt} pts para @${to}!`);
+    };
+
+    window.claimDailyBonus = function () {
+      if (!currentUser) return;
+      const dayKey = "wjd_bonus_day_" + currentUser.username;
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(dayKey) === today) {
+        showToast("Já recebeste o bónus de hoje!");
+        return;
+      }
+      localStorage.setItem(dayKey, today);
+      const w = getLocalWallet();
+      w.balance += 25;
+      w.txs.unshift({ label: "Bónus diário Elites", delta: 25, ts: Date.now() });
+      saveLocalWallet(w);
+      renderWalletModal();
+      showToast("+25 pts recebidos!");
+    };
+
+    window.clearLocalCacheAction = function () {
+      if (!currentUser) return;
+      const prefixes = [`wjd_draft_${currentUser.username}_`, `wjd_offline_q_${currentUser.username}`];
+      Object.keys(localStorage).forEach(k => {
+        if (prefixes.some(p => k.startsWith(p))) localStorage.removeItem(k);
+      });
+      offlineQueue = [];
+      updateOfflineQueueBadge();
+      showToast("Cache local e rascunhos limpos!");
+    };
+
+    const guestTheme = localStorage.getItem("wjd_theme_guest") || "emerald";
+    document.documentElement.setAttribute("data-theme", guestTheme);
+    applySavedWallpaper(null);
+
+    const savedSess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (savedSess?.username) {
+      // Load immediately even without internet (0ms delay, no login flash)
+      onAuthenticated(savedSess);
+      // Silently refresh profile when online
+      getDoc(doc(db, "jd_usuarios", savedSess.username)).then((snap) => {
+        if (snap.exists()) {
+          const fresh = snap.data();
+          currentUser = fresh;
+          localStorage.setItem(SESSION_KEY, JSON.stringify({
+            username: fresh.username,
+            nome: fresh.nome || fresh.username,
+            email: fresh.email || "",
+            avatar: fresh.avatar || "",
+            bio: fresh.bio || "",
+            tema: fresh.tema || "emerald",
+            criadoEm: fresh.criadoEm || Date.now(),
+            lastSeen: fresh.lastSeen || Date.now()
+          }));
+          syncMeTabUi();
+        }
+      }).catch(() => {});
+    }
+  </script>
+</body>
+</html>
